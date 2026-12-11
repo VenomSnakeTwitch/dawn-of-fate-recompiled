@@ -10,6 +10,10 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 - The original game renders visible intro imagery, including an Infogrames frame at 640 × 512. The game has also read simulated controller input in a diagnostic run.
 - The current boot investigation focuses on a stalled VIF1 DMA transfer after the intro. The original main menu, audible game audio and playable missions remain to be verified.
 
+## Windows test build
+
+The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.1) requires your own PlayStation 2 **PAL** copy of Terminator: Dawn of Fate, serial **SLES-50922**. NTSC and other serials are unsupported. Extract the disc using the instructions below before running the test build.
+
 ## How to help
 
 Open an [issue](../../issues) if you can help compare PAL boot behavior with PCSX2, inspect VIF1/DMA and GS behavior, or test Windows runtime changes. For a report, include the PAL serial, the build or commit, the reproduction steps and a short trace excerpt. Pull requests are welcome for the materials tracked here.
