@@ -16,7 +16,7 @@ The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.1) requi
 
 ## How to help
 
-Open an [issue](../../issues) if you can help compare PAL boot behavior with PCSX2, inspect VIF1/DMA and GS behavior, or test Windows runtime changes. For a report, include the PAL serial, the build or commit, the reproduction steps and a short trace excerpt. Pull requests are welcome for the materials tracked here.
+Open an [issue](../../issues) if you can help compare PAL boot behavior with PCSX2, inspect VIF1/DMA and GS behavior, or test Windows runtime changes. For a report, include the PAL serial, the build or commit, the reproduction steps and a short trace excerpt. Feel free to [fork the repository](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/fork), experiment in your own copy, and open a pull request if you would like to share your changes.
 
 The repository currently tracks development progress. The game disc, PS2 BIOS, extracted assets and test binaries are kept outside the repository. Please keep those files out of issues and pull requests as well.
 
