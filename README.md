@@ -4,11 +4,14 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 
 ## Development status
 
-**Milestone 3 is in progress (around 25%). There is no playable release yet.**
+**Milestone 3 is in progress (around 30%). A playable release is still in development.**
 
-- The Windows build passes the 700,000-dispatch startup probe and runtime regression checks for file I/O and LIBASPS2 startup RPC.
-- The original game renders visible intro imagery, including an Infogrames frame at 640 × 512. The game has also read simulated controller input in a diagnostic run.
-- The current boot investigation focuses on a stalled VIF1 DMA transfer after the intro. The original main menu, audible game audio and playable missions remain to be verified.
+- The native PAL build reaches visible publisher and developer intros, the title screen, and the original **SELECT GAME** menu with **NEW GAME** and **LOAD GAME**.
+- Separating the audio DMA buffer from game-managed memory resolved the previously observed VIF1 stall in a two-million-dispatch run. The PAL audio probe measured 2,584 blocks with nonzero PCM samples. Audible Windows playback still needs verification.
+- The guest read Start at the title screen and Cross on **NEW GAME**. The transition into a playable mission is still under investigation.
+
+[View the milestone screenshots](docs/milestone-3-progress.md). They come from local diagnostic builds that are newer than the linked public test build.
+
 
 ## Windows test build
 
