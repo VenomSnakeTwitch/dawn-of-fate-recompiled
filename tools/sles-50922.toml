@@ -1,0 +1,160 @@
+[general]
+input = "extracted/SLES_509.22"
+output = "build/ee-lift"
+single_file_output = true
+patch_syscalls = false
+patch_cop0 = false
+patch_cache = false
+
+additional_function_starts = [
+    # SIF0 DMA callback, SET_SREG, CHANGE_SADDR and RPC_END.
+    0x3D94C8, 0x3D8F58, 0x3D8F78, 0x3D99A0,
+    # Output callback invoked indirectly at 0x3D8E70.
+    0x3D86C8,
+    # Runtime error callback stored in the ELF at 0x004841A8.
+    0x3F5490,
+    # Indirect targets reached once the constructors can allocate memory.
+    0x34CEC0, 0x39B050, 0x3940F8,
+    # Indirect targets confirmed in the native start after the IOP reboot.
+    0x3E3C30, 0x39BEE8, 0x38A540, 0x356A68, 0x34B7C0,
+    # Additional indirect entries exposed by the extended start run.
+    0x2BE1E0, 0x2EE050, 0x396A88, 0x351820, 0x396698, 0x399550, 0x39BCD8, 0x34DAC0, 0x3AEB70,
+    # Incoming EE SIF RPC_BIND and RPC_CALL handlers.
+    0x3D9C60, 0x3D9E50,
+    # LIBASPS2 EE reverse RPC callback and server thread.
+    0x2B91A8, 0x2B9218,
+    # Targets reached after successful ASP initialization.
+    0x2EFEE0, 0x1E5710, 0x3B2680, 0x1E5890, 0x272108, 0x1E5950, 0x1EE6F0, 0x3B27C8,
+    # Confirmed indirect callbacks reached after the first GS/VU work.
+    0x1EE7C8, 0x29CF90, 0x39AD38, 0x2EE1D0, 0x2EE378, 0x2EE418,
+    # Indirect calls observed after VU1 launch and GIF submission in the PAL run.
+    0x3F4148, 0x3B2578, 0x39D088, 0x34D5A0, 0x1C6068, 0x16E6C0,
+    0x3A0C18, 0x2F7720, 0x2F04C8, 0x2F73E8, 0x2F2208, 0x374FE0,
+    # PAL startup thread and indirect entries reached in the GS register probe.
+    0x3C30E8, 0x2EDB40, 0x2F0060, 0x34C7B8, 0x25DB90, 0x1DB9D0, 0x3BEE88,
+    0x3B3A68, 0x3B2488, 0x30E208, 0x374F40, 0x3BB748, 0x3B2158, 0x3A0EC8,
+    0x397E90, 0x374D40, 0x374C30, 0x3F4118, 0x34D658,
+    # Thread and indirect targets observed in the accepted native GS startup trace.
+    0x3D7D60, 0x3C3778, 0x3C37C0,
+    # PAL callbacks confirmed in the first GS scanout trace and original ELF.
+    0x377050, 0x3E3B38, 0x34BCB0, 0x3CCF50, 0x331FD0, 0x331F68, 0x331EB8,
+    0x34CEA0, 0x2EFEF0, 0x30E120, 0x1E53A0, 0x3A0D50, 0x3A1678,
+    # Heap allocation and release callbacks observed repeatedly after GS startup.
+    0x335830, 0x335880,
+    # MPEG input callback invoked while FDEC waits for data.
+    0x3C3848,
+    # Indirect guest initialization table at call site 0x1E55F4 and its follow-up.
+    0x1F8ED8, 0x1F9510, 0x1F9C90, 0x1FA5D0, 0x1FB420, 0x1FC8F0, 0x1FE7A8,
+    0x1FF858, 0x200E40, 0x2078E8, 0x208D88, 0x209EE8, 0x20A8C0, 0x20C1B8, 0x1F8F08,
+    # Indirect MPEG configuration and callback entries reached before the first BDEC.
+    0x3CA750, 0x3C38F0,
+    # MPEG callbacks preserving DMA and bitstream state around quantizer-table loads.
+    0x3C3868, 0x3C3888,
+    # MPEG callbacks reached when preparing the first CSC transfer.
+    0x3C3820, 0x3C38E8,
+    # PAL movie audio callback passed by 0x179DFC; drains the PSS audio ring.
+    0x1196B8,
+    # Indirect MPEG decoder targets observed at the PAL call site 0x3CA6F0.
+    0x3C6BD8, 0x3C6D08,
+    # PAL indirect MPEG targets reached from 0x3C7C20 and 0x3C7C34.
+    0x3C7D98, 0x3C7E10,
+    # PAL MPEG buffer destructor reached from three indirect calls.
+    0x3C41B8,
+    # PAL indirect guest callback observed at 0x34CDBC during title processing.
+    0x39BED8,
+    # Recurring PAL indirect startup calls and the SIF callback.
+    0x397690, 0x397328, 0x3BD278, 0x3CD2F8, 0x34D6A8, 0x3AFCF0,
+    # PAL indirect initialization callbacks verified at 0x1F0008..0x1F04AC.
+    0x1F2C08, 0x1F3358, 0x1F49C0, 0x1F5ED0, 0x1F6060, 0x1F6380,
+    0x1F6700, 0x1F6D70, 0x1F7078, 0x1F7410, 0x1F7A80, 0x1F7EC0,
+    0x1F2E88, 0x1F3F58, 0x1F4938, 0x1F92F0, 0x20EA60, 0x20EA58,
+    0x1F6A60, 0x20EA48, 0x20EA40, 0x20EA38, 0x20EA30, 0x1F8548,
+    # PAL callbacks reached after confirming the startup screen with Cross.
+    0x1F1048, 0x1F2440, 0x1F2F58, 0x1F5F48, 0x1F7D90, 0x1F85B0, 0x1F8EE0,
+    # Indirect call stubs dispatched from the 0x1F0734 routine.
+    0x1F9390, 0x1F9398, 0x1F93A0, 0x1F93A8, 0x1F93B0,
+    # PAL object callbacks reached after the 0x1F0734 dispatch stage.
+    0x1F2600, 0x1F3228, 0x1F4460, 0x1F4D50, 0x1F87F0, 0x27F698, 0x31BA40,
+    # Native confirmation trace reaches these via the 0x1F0Cxx call sites.
+    0x1F6008, 0x1F6288, 0x1F65E8, 0x1F6C18, 0x1F6FC8, 0x1F7360,
+    # Remaining callbacks in the PAL startup object table at 0x0049B0F8.
+    0x20E870, 0x1F8E78, 0x20E868, 0x20E860, 0x1F9120, 0x1F9198,
+    0x20EA88, 0x20EA80, 0x1F0EC8, 0x20EA78, 0x1F0F88, 0x20EA70,
+    0x1F9210, 0x1F9218, 0x1F21C8, 0x1F22C0, 0x1F23B8, 0x1F2720,
+    0x1F8C88, 0x1F8CB8, 0x1F32E0, 0x1F4630, 0x1F5580, 0x1F6028,
+    0x1F62B8, 0x1F6658, 0x1F6CA0, 0x1F7008, 0x1F73A0, 0x1F79B8,
+    0x1F7DC0, 0x1F7E00, 0x1F8978, 0x1F8558,
+    # PAL startup callbacks invoked indirectly by the 0x1F2C08 routine.
+    0x354B18, 0x354C88,
+    # PAL bootstrap targets confirmed by the second indirect-call comparison.
+    0x374ED0, 0x1CB8B8, 0x3B3590, 0x368840,
+    # PAL indirect targets verified in the 150,000-dispatch follow-up.
+    0x374DA8, 0x3BA838, 0x3BA840, 0x3BC170, 0x2DC100, 0x2F2450, 0x3910D8, 0x369050, 0x3691C8,
+    # AddDmacHandler callbacks passed by the PAL IPU routines.
+    0x3CBB78, 0x3CBEA0,
+    # Bootstrap callback table dispatched by jalr at 0x38AECC.
+    0x1C7220, 0x1E76A8, 0x283B48, 0x2EF430, 0x322018, 0x3688F8,
+    # Bootstrap object callbacks at 0x1EFD90, 0x34C5CC, 0x13F7FC, 0x3B155C and 0x3B1F84.
+    0x27F6B8, 0x34DD80, 0x3B25F8, 0x3BBB78, 0x3BC258,
+    # PAL font object initialization and its indirect type/constructor slots.
+    0x2F7040, 0x2F6CC8, 0x2F2A38,
+    # vkTextureFont's measurement and drawing methods at vtable +0x94/+0x9C.
+    0x2F37F0, 0x2F3A28,
+    # PAL object callbacks dispatched at 0x2EE3E0 (font slot +0xA4) and 0x154FDC (slot +0x3C).
+    0x2F57F0, 0x351880,
+    # PAL vtable targets reached after these callbacks, including two deletion thunks.
+    0x2F7390, 0x3BBB70, 0x3BD198, 0x39A2C0, 0x368E78,
+    # PAL VisKit type getters at slot +0x2C, invoked before class registration.
+    0x39A598, 0x330780, 0x32FE98, 0x32FA80, 0x2F8EB8,
+    # PAL resource and menu initialization entries from m3-viskit-integrated.
+    0x1E78B8, 0x31BD50, 0x31B3F0, 0x27F5E8, 0x2A9790, 0x30E178, 0x2F7E00,
+    # PAL resource callbacks observed before the failed constructor dispatch.
+    0x1EE0E8, 0x330448, 0x330478, 0x33AC48,
+    # PAL resource loader prologues confirmed by the release 700000-dispatch probe.
+    0x35B868, 0x33AE58, 0x15F210,
+    # PAL resource loader methods confirmed by the completed Release probe.
+    0x397AF8, 0x341ED0, 0x3422D0, 0x3A9E70,
+    # PAL resource callbacks observed in m3-resource-methods-700000.
+    0x39AEF8, 0x2BE120, 0x33E7C8,
+    # Independent PAL leaf methods reached by the resource callbacks.
+    0x397E58, 0x397E60,
+    # PAL resource methods reached by the m3-leaf probe.
+    0x397E18, 0x2C3ED0, 0x2C5960,
+    # PAL resource callbacks reached in m3-resource-slot.
+    0x304238, 0x397E20, 0x39F1F8, 0x3304A8,
+    # PAL resource constructor reached at 0x35CF08.
+    0x304448,
+    # PAL resource methods reached after the 0x304448 constructor was restored.
+    0x32B1D8, 0x3045F0, 0x304DD8, 0x32B450,
+    # PAL resource constructor observed before the stream count read.
+    0x31BF60,
+    # PAL resource methods reached in the stack-count regression probe.
+    0x321F88, 0x301D78, 0x2C4FA8,
+    # PAL resource entry and type getter reached in m3-size-method.
+    0x301200, 0x32E868,
+    # Original PAL resource methods observed in the m3-size-follow long probe.
+    0x3225A8, 0x2FE820, 0x2BE968, 0x2C5BD8, 0x301410, 0x3089C0, 0x323230, 0x322B70,
+    0x2B9498, 0x394370, 0x3570D8, 0x38A708, 0x39A2E8, 0x32E6E8, 0x2BA470,
+    0x301510, 0x301748, 0x32C060, 0x32C2D8, 0x32CD50,
+    0x2FF0A0, 0x3019C8, 0x301F88,
+    0x2FF860, 0x302870, 0x32B838, 0x32BAB0, 0x32BB80, 0x397AF0,
+    0x32B5C8, 0x308C58, 0x32B5E8,
+    # PAL resource method table at 0x004B37C0 (8-byte slots).
+    0x301FE0, 0x32B990, 0x39AF18, 0x39AED0, 0x39AE98, 0x351D88, 0x3028F8, 0x39A590,
+    0x3034C0, 0x303508, 0x303C28, 0x39A560, 0x32B7E8, 0x32B798, 0x308C70, 0x308CA8,
+    0x30AD48, 0x309F38, 0x30A350, 0x30A578, 0x30A258, 0x30A708, 0x30A848, 0x3303C8,
+    0x309A90, 0x3040C8, 0x32BB60, 0x32B680, 0x32B678, 0x32B688, 0x302A88,
+    0x304018, 0x399F68, 0x283AB8,
+    0x33DF98, 0x29C7D0, 0x329A50, 0x340E38, 0x341140, 0x3415D8, 0x3AB3E8, 0x27F1F8, 0x329840, 0x3A1630,
+    # PAL menu object callbacks used before the font measurement/draw dispatch.
+    0x3928B0, 0x392708, 0x392688, 0x3546F8, 0x354D30, 0x3BEE80,
+    # PAL screen callback dispatched at 0x1F3280 and 0x1F32A4 after card confirmation.
+    0x356718,
+    # Original EE callbacks reached in the PAL VIF menu probe.
+    0x199C80, 0x1E7BB0, 0x354D38, 0x354DF8,
+    # Startup constructor table at 0x00484BDC, walked by 0x003F0778.
+    0x119BD8, 0x127898, 0x1536E8, 0x1949B8, 0x1CC458, 0x1DF208,
+    0x20E1D0, 0x23BE90, 0x2623D8, 0x297510, 0x2A58E8, 0x2A6BB0,
+    0x2AC8F0, 0x2C4D60, 0x2D2EC8, 0x2DB6F0, 0x2F6220, 0x2F8DC8,
+    0x326738, 0x346190, 0x38EAA8, 0x39EAF8, 0x3B6A48, 0x3F8024,
+]

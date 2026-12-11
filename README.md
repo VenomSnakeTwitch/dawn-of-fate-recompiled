@@ -15,3 +15,21 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 Open an [issue](../../issues) if you can help compare PAL boot behavior with PCSX2, inspect VIF1/DMA and GS behavior, or test Windows runtime changes. For a report, include the PAL serial, the build or commit, the reproduction steps and a short trace excerpt. Pull requests are welcome for the materials tracked here.
 
 The repository currently tracks development progress. The game disc, PS2 BIOS, extracted assets and test binaries are kept outside the repository. Please keep those files out of issues and pull requests as well.
+
+## Build from your own PAL disc
+
+Use Windows x64, PowerShell 7, Python 3.14, CMake, Ninja, Git and a Windows-targeting Clang toolchain with the C/C++ runtime and Windows resource tools on PATH. The vendored PS2Recomp tree includes local changes and its upstream license. CMake fetches upstream build dependencies as needed.
+
+Run from the repository root. Replace the ISO path with your local disc dump.
+
+```powershell
+python tools/inspect_disc.py 'D:/games/Dawn of Fate PAL.iso'
+pwsh -File tools/build-ee.ps1
+cmake -S . -B build/ee -DDAWN_BUILD_GAME=ON
+cmake --build build/ee --target DawnOfFate check_vif1 check_asp_rpc check_fileio
+build/ee/DawnOfFate.exe --probe=700000 extracted/SLES_509.22
+```
+
+The extraction, EE and VU sources generated from the disc, and the compiled Windows binaries remain local. If Clang uses shared runtime DLLs, keep the toolchain's DLL directory on PATH when running its binaries. For hardware matching, the optional DAWN_ROMVER variable points to a locally extracted 16-byte ROMVER file.
+
+See [architecture notes](docs/architektur.md) and the [graphics and performance roadmap](docs/roadmap-grafik-performance.md).

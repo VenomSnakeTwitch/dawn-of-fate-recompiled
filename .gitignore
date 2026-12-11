@@ -1,0 +1,12 @@
+/build/
+/extracted/
+/generated/
+/reports/
+/Release Test Build/
+__pycache__/
+*.iso
+*.irx
+*.exe
+*.dll
+*.zip
+*.log
