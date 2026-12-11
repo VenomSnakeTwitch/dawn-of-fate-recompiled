@@ -30,6 +30,14 @@ cmake --build build/ee --target DawnOfFate check_vif1 check_asp_rpc check_fileio
 build/ee/DawnOfFate.exe --probe=700000 extracted/SLES_509.22
 ```
 
-The extraction, EE and VU sources generated from the disc, and the compiled Windows binaries remain local. If Clang uses shared runtime DLLs, keep the toolchain's DLL directory on PATH when running its binaries. For hardware matching, the optional DAWN_ROMVER variable points to a locally extracted 16-byte ROMVER file.
+The extracted game files and EE/VU sources generated directly from the disc stay local. Windows diagnostics are distributed separately from the source tree. If Clang uses shared runtime DLLs, keep the toolchain's DLL directory on PATH when running its binaries. For hardware matching, the optional DAWN_ROMVER variable points to a locally extracted 16-byte ROMVER file.
 
 See [architecture notes](docs/architektur.md) and the [graphics and performance roadmap](docs/roadmap-grafik-performance.md).
+
+## Launcher preview
+
+Open [launcher.html](resources/launcher/launcher.html) in a browser to inspect the UI prototype. Its audiovisual references are optional local files. The preview is independent of the native executable.
+
+## AI-assisted development
+
+This project uses AI tools, including OpenAI Codex, to assist with code, reverse-engineering analysis, testing and documentation. Please review proposed changes and include reproducible test results with contributions.

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawn of Fate · Launcher-Vorschau</title>
+<link rel="icon" href="../windows/dawn-of-fate.ico">
+<style>
+:root { color-scheme: dark; font-family: "Segoe UI", sans-serif; color: #f3f1ef; background: #08090b; --amber: #ffb64f; --line: #46474a; --muted: #b6b7b9; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: clamp(8px,2vw,24px); }
+[hidden] { display: none !important; }
+.shell { width: min(1110px,100%); background: linear-gradient(130deg,#232426,#121315 68%); border: 1px solid #67686c; border-radius: 9px; box-shadow: 0 20px 70px #000b; overflow: hidden; }
+.titlebar, .status, .footer { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; }
+.titlebar { border-bottom: 1px solid var(--line); background: #161719; }
+.titlebar img { width: 23px; height: 23px; }
+.titlebar button { min-height: 34px; padding: .3rem .6rem; font-size: .85rem; }
+.titlebar span:last-child { margin-left: auto; font-size: .79rem; color: var(--muted); }
+.hero { margin: 8px; border: 1px solid #646569; background: #000; overflow: hidden; }
+.hero video { display: block; width: 100%; aspect-ratio: 32 / 15; object-fit: contain; }
+.commands { display: grid; grid-template-columns: repeat(3,1fr); gap: .85rem; padding: .85rem 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+button, select, input { font: inherit; }
+button { min-height: 42px; padding: .6rem 1rem; color: inherit; border: 1px solid #7d7e81; border-radius: 6px; background: linear-gradient(#333538,#1d1e20); cursor: pointer; }
+button:hover { background: linear-gradient(#434447,#282a2d); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.commands button { min-height: 60px; font-size: clamp(1.05rem,3vw,1.5rem); font-weight: 650; }
+.primary, .tabs [aria-selected="true"] { border-color: var(--amber); color: #fff3e0; box-shadow: inset 0 0 14px #b764252e; }
+.status { min-height: 44px; margin: 0; color: var(--muted); font-size: .88rem; }
+.status::before { content: ''; width: 8px; height: 8px; background: var(--amber); box-shadow: 0 0 8px #ffb64f60; border-radius: 50%; flex: 0 0 auto; }
+.settings-head { min-height: 100px; display: grid; align-content: end; padding: .8rem 1rem; background: linear-gradient(90deg,#090a0d 22%,#090a0d46),url("skynet-poster.png") right 35%/cover; border-bottom: 1px solid var(--line); }
+h1, h2 { margin: 0; font-weight: 650; }
+h1 { font-size: 1.65rem; }
+h2 { font-size: 1.2rem; }
+.settings-grid { display: grid; grid-template-columns: 180px 1fr; min-height: 350px; }
+.tabs { display: flex; flex-direction: column; gap: .45rem; padding: 1rem; border-right: 1px solid var(--line); background: #101113; }
+.tabs button { text-align: left; }
+.panel { padding: clamp(12px,3vw,27px); }
+.fields { margin-top: .65rem; }
+.field { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px,1fr); align-items: center; gap: .75rem; min-height: 52px; border-bottom: 1px solid #ffffff13; }
+.field label { font-weight: 550; }
+.field input:not([type=checkbox]), .field select { width: 100%; min-width: 0; background: #121316; color: inherit; border: 1px solid #6d6e71; border-radius: 4px; padding: .5rem; }
+.field input[type=checkbox], .field input[type=range] { accent-color: var(--amber); }
+.field input[type=checkbox] { width: 20px; height: 20px; }
+.hint { color: var(--muted); line-height: 1.5; font-size: .87rem; }
+.footer { justify-content: space-between; border-top: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .commands { grid-template-columns: 1fr; gap: .45rem; }
+  .commands button { min-height: 46px; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .tabs { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+  .field { grid-template-columns: 1fr; gap: .35rem; padding: .5rem 0; }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <audio id="launcherMusic" src="launcher-musik.flac" loop preload="none"></audio>
+  <header class="titlebar"><img src="../windows/dawn-of-fate.ico" alt=""><strong>Dawn of Fate</strong><button id="enableMusic" hidden>Musik starten</button><span>Launcher-Vorschau</span></header>
+  <section id="home" aria-label="Startseite">
+    <div class="hero"><video id="intro" src="Terminator_Dawn_of_Fate_Skynet_HUD.mp4" poster="skynet-poster.png" muted loop playsinline preload="none" aria-label="Skynet-HUD mit T-800"></video></div>
+    <nav class="commands" aria-label="Startmenü">
+      <button id="install" class="primary">Installieren</button>
+      <button id="settings">Einstellungen</button>
+      <button id="quit">Beenden</button>
+    </nav>
+    <p class="status" id="status" role="status">Für die Einrichtung brauchst du deine PAL-ISO und einen Installationsordner.</p>
+  </section>
+  <section id="options" hidden aria-labelledby="heading">
+    <div class="settings-head"><h1 id="heading">Einstellungen</h1></div>
+    <div class="settings-grid">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Einstellungsbereiche" aria-orientation="vertical"></div>
+      <div class="panel" id="panel" role="tabpanel"></div>
+    </div>
+    <div class="footer"><button id="back">Zurück</button><button id="save" class="primary">Übernehmen</button></div>
+  </section>
+</main>
+<script>
+"use strict";
+const sections = {
+  Anzeige: [
+    ["resolution", "Auflösung", ["1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160"], "1920 × 1080"],
+    ["windowMode", "Anzeigemodus", ["Fenster", "Randlos", "Vollbild"], "Vollbild"],
+    ["fps", "FPS-Limit", ["30 FPS", "60 FPS", "120 FPS", "Unbegrenzt"], "60 FPS"],
+    ["videoLoop", "Video-Loop", "checkbox", !matchMedia("(prefers-reduced-motion: reduce)").matches]
+  ],
+  Audio: [
+    ["launcherMusicVolume", "Launcher-Musik", "range", 30],
+    ["master", "Gesamtlautstärke", "range", 80],
+    ["music", "Musik", "range", 75],
+    ["effects", "Effekte", "range", 85]
+  ],
+  Steuerung: [
+    ["device", "Eingabegerät", ["Automatisch", "Maus und Tastatur", "Xbox", "PlayStation"], "Automatisch"],
+    ["prompts", "Tastensymbole", ["Automatisch", "Tastatur", "Xbox", "PlayStation", "Neutral"], "Automatisch"],
+    ["sensitivity", "Mausempfindlichkeit", "range", 50],
+    ["rumble", "Controller-Vibration", "checkbox", true]
+  ],
+  Sprache: [["language", "Spielsprache", ["Deutsch", "Englisch", "Französisch", "Italienisch", "Spanisch"], "Deutsch"]],
+  Texturen: [["texturePack", "Texturpaket", ["Original"], "Original"]],
+  Mods: [["mods", "Mods aktivieren", "checkbox", false]],
+  Installation: [
+    ["installPath", "Installationsordner", "text", ""],
+    ["iso", "PAL-ISO auswählen", "file", ""]
+  ]
+};
+const byId = id => document.getElementById(id);
+const defaults = Object.fromEntries(Object.values(sections).flat().map(([key,,, value]) => [key, value]));
+const storageKey = "dawn-of-fate.launcher-preview.v1";
+let saved = defaults;
+try { saved = {...defaults, ...JSON.parse(localStorage.getItem(storageKey) || "{}")}; } catch {}
+let draft = {...saved};
+const tabButtons = [];
+const video = byId("intro");
+const music = byId("launcherMusic");
+const enableMusic = byId("enableMusic");
+let gameRunning = false;
+let launcherOpen = true;
+let musicError = false;
+function updateLauncherMusic() {
+  const savedVolume = Number(saved.launcherMusicVolume);
+  music.volume = Number.isFinite(savedVolume) ? Math.min(1, Math.max(0, savedVolume / 100)) : 0.3;
+  const shouldPlay = launcherOpen && !gameRunning && music.volume > 0 && !musicError;
+  if (!shouldPlay) {
+    enableMusic.hidden = true;
+    music.pause();
+    return;
+  }
+  music.play().then(() => { enableMusic.hidden = true; }).catch(error => {
+    if (error.name === "NotAllowedError" && launcherOpen && !gameRunning && music.volume > 0) {
+      enableMusic.hidden = false;
+    }
+  });
+}
+music.addEventListener("error", () => {
+  musicError = true;
+  updateLauncherMusic();
+});
+enableMusic.addEventListener("click", updateLauncherMusic);
+// The native launcher bridge should emit starting before launching, and stopped
+// after process exit or a failed launch. Settings navigation has no music side effects.
+window.addEventListener("dawn:game-starting", () => { gameRunning = true; updateLauncherMusic(); });
+window.addEventListener("dawn:game-stopped", () => { gameRunning = false; updateLauncherMusic(); });
+window.addEventListener("pagehide", () => { launcherOpen = false; updateLauncherMusic(); });
+window.addEventListener("pageshow", () => { launcherOpen = true; updateLauncherMusic(); });
+let videoFailed = false;
+function showVideo() {
+  if (saved.videoLoop && !videoFailed) {
+    video.play().catch(() => video.load());
+  } else {
+    video.pause();
+    video.load();
+  }
+}
+video.addEventListener("error", () => { videoFailed = true; });
+function chooseSection(name, focus = false) {
+  const panel = byId("panel");
+  panel.replaceChildren();
+  for (const [label, button] of tabButtons) {
+    button.setAttribute("aria-selected", String(label === name));
+    button.tabIndex = label === name ? 0 : -1;
+    if (label === name) {
+      panel.setAttribute("aria-labelledby", button.id);
+      if (focus) button.focus();
+    }
+  }
+  const heading = document.createElement("h2");
+  heading.textContent = name;
+  panel.append(heading);
+  const fields = document.createElement("div");
+  fields.className = "fields";
+  for (const [key, title, type] of sections[name]) {
+    const row = document.createElement("div");
+    row.className = "field";
+    const label = document.createElement("label");
+    label.htmlFor = key;
+    label.textContent = title;
+    const input = document.createElement(Array.isArray(type) ? "select" : "input");
+    input.id = key;
+    if (Array.isArray(type)) {
+      for (const value of type) input.add(new Option(value));
+      input.value = draft[key];
+    } else {
+      input.type = type;
+      if (type === "checkbox") input.checked = draft[key];
+      else if (type === "file") input.accept = ".iso";
+      else input.value = draft[key];
+    }
+    input.addEventListener("input", () => {
+      if (type === "checkbox") draft[key] = input.checked;
+      else if (type === "file") draft[key] = input.files[0]?.name || "";
+      else draft[key] = input.value;
+    });
+    row.append(label, input);
+    fields.append(row);
+  }
+  panel.append(fields);
+  if (name === "Installation" || name === "Mods") {
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = name === "Installation"
+      ? "Die Vorschau speichert nur den Ordnernamen und den Namen der ISO. Sie installiert keine Dateien."
+      : "In der Vorschau sind noch keine Mod-Pakete eingebunden.";
+    panel.append(note);
+  }
+}
+Object.keys(sections).forEach((name, index, names) => {
+  const tab = document.createElement("button");
+  tab.id = "tab-" + index;
+  tab.type = "button";
+  tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-controls", "panel");
+  tab.textContent = name;
+  tab.addEventListener("click", () => chooseSection(name));
+  tab.addEventListener("keydown", event => {
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!step && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? names.length - 1
+      : (index + step + names.length) % names.length;
+    chooseSection(names[next], true);
+  });
+  tabButtons.push([name, tab]);
+  byId("tabs").append(tab);
+});
+let returnFocus = "settings";
+function closeSettings() {
+  byId("options").hidden = true;
+  byId("home").hidden = false;
+  showVideo();
+  byId(returnFocus).focus();
+}
+function openSettings(section, trigger) {
+  returnFocus = trigger;
+  draft = {...saved};
+  video.pause();
+  byId("home").hidden = true;
+  byId("options").hidden = false;
+  chooseSection(section, true);
+}
+byId("settings").addEventListener("click", () => openSettings("Anzeige", "settings"));
+byId("install").addEventListener("click", () => openSettings("Installation", "install"));
+byId("back").addEventListener("click", closeSettings);
+byId("save").addEventListener("click", () => {
+  saved = {...draft};
+  let message = "Vorschau-Einstellungen übernommen.";
+  try { localStorage.setItem(storageKey, JSON.stringify(saved)); }
+  catch { message = "Einstellungen für diese Sitzung übernommen."; }
+  byId("status").textContent = message;
+  updateLauncherMusic();
+  closeSettings();
+});
+byId("quit").addEventListener("click", () => {
+  launcherOpen = false;
+  updateLauncherMusic();
+  window.close();
+  byId("status").textContent = "Schließe dieses Fenster, um die Vorschau zu beenden.";
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !byId("options").hidden) closeSettings();
+});
+showVideo();
+updateLauncherMusic();
+</script>
+</body>
+</html>
