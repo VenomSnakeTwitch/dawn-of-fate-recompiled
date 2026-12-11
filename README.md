@@ -1,5 +1,7 @@
 # The Terminator™: Dawn of Fate – Recompiled
 
+[Deutsch](README.de.md) · **English**
+
 An unofficial native Windows x64 port in development for the PlayStation 2 PAL edition of Terminator: Dawn of Fate (SLES-50922). The project statically recompiles the PS2 executable to C++ and supplies a native runtime for PS2 hardware and system services.
 
 ## Development status
@@ -41,11 +43,11 @@ build/ee/DawnOfFate.exe --probe=700000 extracted/SLES_509.22
 
 The extracted game files and EE/VU sources generated directly from the disc stay local. Windows diagnostics are distributed separately from the source tree. If Clang uses shared runtime DLLs, keep the toolchain's DLL directory on PATH when running its binaries. For hardware matching, the optional DAWN_ROMVER variable points to a locally extracted 16-byte ROMVER file.
 
-See [architecture notes](docs/architektur.md) and the [graphics and performance roadmap](docs/roadmap-grafik-performance.md).
+See [architecture notes](docs/architecture.md), the [renderer design](docs/renderer.en.md) and the [graphics and performance roadmap](docs/roadmap-graphics-performance.md).
 
 ## Launcher preview
 
-Open [launcher.html](resources/launcher/launcher.html) in a browser to inspect the UI prototype. Its audiovisual references are optional local files. The preview is independent of the native executable.
+Open the [English launcher preview](resources/launcher/launcher.html?lang=en) or the [German launcher preview](resources/launcher/launcher.html) in a browser to inspect the UI prototype. Its audiovisual references are optional local files. The preview is independent of the native executable.
 
 ## AI-assisted development
 

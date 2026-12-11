@@ -1,5 +1,7 @@
 # Architektur und Meilensteine
 
+**Deutsch** · [English](architecture.md)
+
 ## Statische Übersetzung
 
 Der Lifter liest die ELF und übersetzt belegte EE-Codebereiche in C++-Blöcke. Der native Compiler baut diese Blöcke für Windows x64. Jeder Block behält seine originale Gastadresse. Direkte Sprünge werden statisch aufgelöst. Indirekte Sprünge, Rücksprünge und Sprungtabellen nutzen eine Adresstabelle mit Diagnose für unbekannte Ziele. MIPS-Verzögerungsslots und das Auslassen des Slots bei einem nicht genommenen Branch-Likely werden explizit abgebildet. Funktionsgrenzen werden aus Entry-Point, Aufrufen und Kontrollfluss rekonstruiert, da die ELF keine Symboltabelle enthält.

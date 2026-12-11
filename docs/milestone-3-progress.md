@@ -1,5 +1,7 @@
 # Milestone 3 progress
 
+[Deutsch](meilenstein-3-fortschritt.md) · **English**
+
 **2026-12-11 · About 30% complete**
 
 These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs.

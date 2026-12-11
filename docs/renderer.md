@@ -1,5 +1,7 @@
 # Renderer-Konzept
 
+**Deutsch** · [English](renderer.en.md)
+
 **Status** · Geplant. Der native Start hat einen sichtbaren PAL-Introframe erzeugt. Die nachstehende Backend-Schnittstelle und die vollständige D3D11- und Vulkan-Abnahme stehen aus.
 
 ## Gemeinsame Schnittstelle

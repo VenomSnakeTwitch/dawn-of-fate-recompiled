@@ -12,10 +12,11 @@ body { margin: 0; min-height: 100vh; display: grid; place-items: start center; p
 [hidden] { display: none !important; }
 .shell { width: min(1110px,100%); background: linear-gradient(130deg,#232426,#121315 68%); border: 1px solid #67686c; border-radius: 9px; box-shadow: 0 20px 70px #000b; overflow: hidden; }
 .titlebar, .status, .footer { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; }
-.titlebar { border-bottom: 1px solid var(--line); background: #161719; }
+.titlebar { flex-wrap: wrap; border-bottom: 1px solid var(--line); background: #161719; }
 .titlebar img { width: 23px; height: 23px; }
 .titlebar button { min-height: 34px; padding: .3rem .6rem; font-size: .85rem; }
-.titlebar span:last-child { margin-left: auto; font-size: .79rem; color: var(--muted); }
+.titlebar a { color: inherit; font-size: .79rem; }
+.titlebar span { margin-left: auto; font-size: .79rem; color: var(--muted); }
 .hero { margin: 8px; border: 1px solid #646569; background: #000; overflow: hidden; }
 .hero video { display: block; width: 100%; aspect-ratio: 32 / 15; object-fit: contain; }
 .commands { display: grid; grid-template-columns: repeat(3,1fr); gap: .85rem; padding: .85rem 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -55,7 +56,7 @@ h2 { font-size: 1.2rem; }
 <body>
 <main class="shell">
   <audio id="launcherMusic" src="launcher-musik.flac" loop preload="none"></audio>
-  <header class="titlebar"><img src="../windows/dawn-of-fate.ico" alt=""><strong>Dawn of Fate</strong><button id="enableMusic" hidden>Musik starten</button><span>Launcher-Vorschau</span></header>
+  <header class="titlebar"><img src="../windows/dawn-of-fate.ico" alt=""><strong>Dawn of Fate</strong><button id="enableMusic" hidden>Musik starten</button><span>Launcher-Vorschau</span><a id="previewLanguage" href="?lang=en" lang="en" hreflang="en">English</a></header>
   <section id="home" aria-label="Startseite">
     <div class="hero"><video id="intro" src="Terminator_Dawn_of_Fate_Skynet_HUD.mp4" poster="skynet-poster.png" muted loop playsinline preload="none" aria-label="Skynet-HUD mit T-800"></video></div>
     <nav class="commands" aria-label="Startmenü">
@@ -76,6 +77,77 @@ h2 { font-size: 1.2rem; }
 </main>
 <script>
 "use strict";
+const english = new URLSearchParams(location.search).get("lang") === "en";
+const englishText = {
+  "Dawn of Fate · Launcher-Vorschau": "Dawn of Fate · Launcher Preview",
+  "Launcher-Vorschau": "Launcher Preview",
+  "Musik starten": "Play music",
+  "Startseite": "Home",
+  "Skynet-HUD mit T-800": "Skynet HUD with T-800",
+  "Startmenü": "Main menu",
+  "Installieren": "Install",
+  "Einstellungen": "Settings",
+  "Beenden": "Exit",
+  "Für die Einrichtung brauchst du deine PAL-ISO und einen Installationsordner.": "Setup requires your PAL ISO and an installation folder.",
+  "Einstellungsbereiche": "Settings categories",
+  "Zurück": "Back",
+  "Übernehmen": "Apply",
+  "Anzeige": "Display",
+  "Auflösung": "Resolution",
+  "Anzeigemodus": "Display mode",
+  "Fenster": "Windowed",
+  "Randlos": "Borderless",
+  "Vollbild": "Fullscreen",
+  "Unbegrenzt": "Unlimited",
+  "Video-Loop": "Loop video",
+  "Launcher-Musik": "Launcher music",
+  "Gesamtlautstärke": "Master volume",
+  "Musik": "Music",
+  "Effekte": "Effects",
+  "Steuerung": "Controls",
+  "Eingabegerät": "Input device",
+  "Automatisch": "Automatic",
+  "Maus und Tastatur": "Mouse and keyboard",
+  "Tastensymbole": "Button prompts",
+  "Tastatur": "Keyboard",
+  "Mausempfindlichkeit": "Mouse sensitivity",
+  "Controller-Vibration": "Controller vibration",
+  "Sprache": "Language",
+  "Spielsprache": "Game language",
+  "Deutsch": "German",
+  "Englisch": "English",
+  "Französisch": "French",
+  "Italienisch": "Italian",
+  "Spanisch": "Spanish",
+  "Texturen": "Textures",
+  "Texturpaket": "Texture pack",
+  "Mods aktivieren": "Enable mods",
+  "Installation": "Installation",
+  "Installationsordner": "Installation folder",
+  "PAL-ISO auswählen": "Select PAL ISO",
+  "Die Vorschau speichert nur den Ordnernamen und den Namen der ISO. Sie installiert keine Dateien.": "The preview saves the folder and ISO names only. It does not install files.",
+  "In der Vorschau sind noch keine Mod-Pakete eingebunden.": "Mod packs are not available in this preview.",
+  "Vorschau-Einstellungen übernommen.": "Preview settings applied.",
+  "Einstellungen für diese Sitzung übernommen.": "Settings applied for this session.",
+  "Schließe dieses Fenster, um die Vorschau zu beenden.": "Close this window to exit the preview."
+};
+const translate = text => english && Object.hasOwn(englishText, text) ? englishText[text] : text;
+if (english) {
+  document.documentElement.lang = "en";
+  document.title = translate(document.title);
+  for (const selector of [".titlebar span", "#enableMusic", "#install", "#settings", "#quit", "#status", "#heading", "#back", "#save"]) {
+    const element = document.querySelector(selector);
+    element.textContent = translate(element.textContent);
+  }
+  for (const element of document.querySelectorAll("[aria-label]")) {
+    element.setAttribute("aria-label", translate(element.getAttribute("aria-label")));
+  }
+  const link = document.getElementById("previewLanguage");
+  link.href = "launcher.html";
+  link.lang = "de";
+  link.hreflang = "de";
+  link.textContent = "Deutsch";
+}
 const sections = {
   Anzeige: [
     ["resolution", "Auflösung", ["1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160"], "1920 × 1080"],
@@ -164,7 +236,7 @@ function chooseSection(name, focus = false) {
     }
   }
   const heading = document.createElement("h2");
-  heading.textContent = name;
+  heading.textContent = translate(name);
   panel.append(heading);
   const fields = document.createElement("div");
   fields.className = "fields";
@@ -173,11 +245,11 @@ function chooseSection(name, focus = false) {
     row.className = "field";
     const label = document.createElement("label");
     label.htmlFor = key;
-    label.textContent = title;
+    label.textContent = translate(title);
     const input = document.createElement(Array.isArray(type) ? "select" : "input");
     input.id = key;
     if (Array.isArray(type)) {
-      for (const value of type) input.add(new Option(value));
+      for (const value of type) input.add(new Option(translate(value), value));
       input.value = draft[key];
     } else {
       input.type = type;
@@ -197,9 +269,9 @@ function chooseSection(name, focus = false) {
   if (name === "Installation" || name === "Mods") {
     const note = document.createElement("p");
     note.className = "hint";
-    note.textContent = name === "Installation"
+    note.textContent = translate(name === "Installation"
       ? "Die Vorschau speichert nur den Ordnernamen und den Namen der ISO. Sie installiert keine Dateien."
-      : "In der Vorschau sind noch keine Mod-Pakete eingebunden.";
+      : "In der Vorschau sind noch keine Mod-Pakete eingebunden.");
     panel.append(note);
   }
 }
@@ -209,7 +281,7 @@ Object.keys(sections).forEach((name, index, names) => {
   tab.type = "button";
   tab.setAttribute("role", "tab");
   tab.setAttribute("aria-controls", "panel");
-  tab.textContent = name;
+  tab.textContent = translate(name);
   tab.addEventListener("click", () => chooseSection(name));
   tab.addEventListener("keydown", event => {
     const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
@@ -245,7 +317,7 @@ byId("save").addEventListener("click", () => {
   let message = "Vorschau-Einstellungen übernommen.";
   try { localStorage.setItem(storageKey, JSON.stringify(saved)); }
   catch { message = "Einstellungen für diese Sitzung übernommen."; }
-  byId("status").textContent = message;
+  byId("status").textContent = translate(message);
   updateLauncherMusic();
   closeSettings();
 });
@@ -253,7 +325,7 @@ byId("quit").addEventListener("click", () => {
   launcherOpen = false;
   updateLauncherMusic();
   window.close();
-  byId("status").textContent = "Schließe dieses Fenster, um die Vorschau zu beenden.";
+  byId("status").textContent = translate("Schließe dieses Fenster, um die Vorschau zu beenden.");
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !byId("options").hidden) closeSettings();

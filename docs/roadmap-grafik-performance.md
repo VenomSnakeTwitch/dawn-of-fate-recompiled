@@ -1,5 +1,7 @@
 # Roadmap für Spielkompatibilität, Grafik und Performance
 
+**Deutsch** · [English](roadmap-graphics-performance.md)
+
 Die folgenden Anforderungen sind geplant. Die verifizierten Teilstände stehen in den Meilensteindokumenten und im Projektprotokoll.
 
 Setze die Entwicklung der nativen Windows-x64-Portierung von Terminator: Dawn of Fate (PAL SLES-50922) auf Grundlage des bisherigen Projektstands fort. Ergänze die bestehende Architektur, Roadmap und die Abnahmekriterien um folgende Anforderungen.

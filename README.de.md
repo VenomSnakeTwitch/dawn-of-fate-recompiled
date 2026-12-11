@@ -1,0 +1,51 @@
+# The Terminator™: Dawn of Fate – Recompiled
+
+**Deutsch** · [English](README.md)
+
+Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Terminator: Dawn of Fate (SLES-50922). Das Projekt übersetzt das PS2-Hauptprogramm statisch nach C++ und stellt eine native Laufzeit für PS2-Hardware und Systemdienste bereit.
+
+## Entwicklungsstand
+
+**Meilenstein 3 läuft und ist zu rund 30 % abgeschlossen. Eine spielbare Version ist in Entwicklung.**
+
+- Der native PAL-Build zeigt die Intros, den Titelbildschirm und das Originalmenü **SELECT GAME** mit **NEW GAME** und **LOAD GAME**.
+- Nach der Trennung des Audio-DMA-Puffers vom Spielspeicher trat der VIF1-Stillstand im Test über zwei Millionen Dispatches nicht mehr auf. 2.584 PCM-Blöcke enthielten ein Signal. Die hörbare Windows-Ausgabe steht noch zur Prüfung aus.
+- Das Spiel las Start am Titelbildschirm und Kreuz auf **NEW GAME**. Der Übergang in eine spielbare Mission bleibt offen.
+
+[Meilenstein-Stand und Screenshots](docs/meilenstein-3-fortschritt.md). Die Bilder stammen aus lokalen Diagnose-Builds, die neuer als die öffentliche Testfassung sind.
+
+## Windows-Testbuild
+
+Die [Windows-x64-Vorabversion](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/releases/tag/v0.0.1-test.1) benötigt deine eigene PS2-**PAL**-Ausgabe mit der Kennung **SLES-50922**. NTSC und andere Kennungen sind mit diesem Build nicht kompatibel. Extrahiere die Disc nach der Anleitung unten.
+
+## Mithelfen
+
+Melde dich über die [Issues](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/issues), wenn du den PAL-Start mit PCSX2 vergleichen, VIF1/DMA und GS untersuchen oder Windows-Änderungen testen möchtest. Gib Disc-Kennung, Build oder Commit, Schritte zur Reproduktion und einen kurzen Logauszug an.
+
+Du kannst das Repository gerne [forken](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/fork) und Fortschritte mit [VenomSnakeTwitch](https://github.com/VenomSnakeTwitch) teilen. Öffne für fertige Änderungen einen Pull Request. Für Zwischenstände eignen sich ein Entwurfs-Pull-Request oder ein Issue mit einem Link zu deinem Fork, Branch oder Commit und kurzen Prüfschritten. Halte Original-Disc, BIOS, extrahierte Assets und Testbinärdateien aus Issues und Pull Requests heraus.
+
+## Aus der eigenen PAL-Disc bauen
+
+Benötigt werden Windows x64, PowerShell 7, Python 3.14, CMake, Ninja, Git und eine Windows-Clang-Toolchain mit C/C++-Laufzeit und Windows-Ressourcenwerkzeugen im PATH. Der eingebundene PS2Recomp-Quellstand enthält lokale Änderungen und die Lizenz des Ursprungsprojekts. CMake lädt benötigte Abhängigkeiten nach.
+
+Führe die Befehle im Repository-Stamm aus und passe den ISO-Pfad an.
+
+```powershell
+python tools/inspect_disc.py 'D:/games/Dawn of Fate PAL.iso'
+pwsh -File tools/build-ee.ps1
+cmake -S . -B build/ee -DDAWN_BUILD_GAME=ON
+cmake --build build/ee --target DawnOfFate check_vif1 check_asp_rpc check_fileio
+build/ee/DawnOfFate.exe --probe=700000 extracted/SLES_509.22
+```
+
+Extrahierte Spieldateien und aus der Disc erzeugte EE- und VU-Quellen bleiben lokal. Windows-Testprogramme werden separat angeboten. Bei einer Clang-Toolchain mit gemeinsam genutzten DLLs muss deren Verzeichnis beim Start im PATH liegen. Optional kann `DAWN_ROMVER` auf eine lokal extrahierte 16-Byte-ROMVER-Datei zeigen.
+
+[Architektur](docs/architektur.md) · [Renderer-Konzept](docs/renderer.md) · [Grafik- und Performance-Roadmap](docs/roadmap-grafik-performance.md)
+
+## Launcher-Vorschau
+
+Öffne die [deutsche Launcher-Vorschau](resources/launcher/launcher.html) oder die [englische Launcher-Vorschau](resources/launcher/launcher.html?lang=en) im Browser. Die Medien sind optionale lokale Dateien. Die Vorschau läuft unabhängig von der nativen EXE.
+
+## KI-gestützte Entwicklung
+
+Das Projekt nutzt KI-Werkzeuge wie OpenAI Codex für Code, Reverse Engineering, Tests und Dokumentation. Bitte prüfe vorgeschlagene Änderungen und lege deinen Beiträgen reproduzierbare Testergebnisse bei.
