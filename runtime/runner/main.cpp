@@ -432,8 +432,10 @@ int main(int argc, char** argv) {
                       << " VIF=0x" << command << " VU=0x" << ((command & 0xFFFFu) * 8u)
                       << std::dec << std::endl;
         }
-        if (!reported && (progress.channel.status == dawn::vu::ChannelStatus::unsupported_mode ||
-            (progress.channel.dma && progress.channel.dma->status == dawn::vu::DmaStatus::vif_blocked) ||
+        const auto dmaStatus = progress.channel.dma ? progress.channel.dma->status : dawn::vu::DmaStatus::complete;
+        const bool dmaFault = dmaStatus != dawn::vu::DmaStatus::complete &&
+            dmaStatus != dawn::vu::DmaStatus::vu_running && dmaStatus != dawn::vu::DmaStatus::tag_budget;
+        if (!reported && (progress.channel.status == dawn::vu::ChannelStatus::unsupported_mode || dmaFault ||
             (progress.vu && progress.vu->status != dawn::vu::StepStatus::advanced &&
              progress.vu->status != dawn::vu::StepStatus::halted))) {
             std::cerr << "[bootstrap] VIF1/VU stopped at EE PC 0x" << std::hex << pc

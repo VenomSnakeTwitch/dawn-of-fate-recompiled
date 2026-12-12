@@ -2,7 +2,7 @@
 
 [Deutsch](meilenstein-3-fortschritt.md) · **English**
 
-**2026-12-12 · About 31% complete**
+**2026-12-12 · About 32% complete**
 
 These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs.
 
@@ -17,3 +17,7 @@ These frames were exported from the native Windows x64 PAL build using local SLE
 The game read Start, displayed **SELECT GAME** and read Cross on **NEW GAME**. A follow-up run reached the original **SAVE NAME** screen with the suggested name **T1** and **DONE** highlighted. The guest read Cross while **DONE** was highlighted. Save creation, playable mission entry, audible Windows audio and full graphics and input verification remain open.
 
 ![Save Name screen with T1 and DONE highlighted](screenshots/save-name.png)
+
+After DONE, the original game reports that it found no game data in the fresh test profile and asks the player to press Cross to continue.
+
+![Original no-save-data prompt after DONE](screenshots/no-save-data.png)

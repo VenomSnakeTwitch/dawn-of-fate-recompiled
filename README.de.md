@@ -6,11 +6,11 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 
 ## Entwicklungsstand
 
-**Meilenstein 3 läuft und ist zu rund 31 % abgeschlossen. Eine spielbare Version ist in Entwicklung.**
+**Meilenstein 3 läuft und ist zu rund 32 % abgeschlossen. Eine spielbare Version ist in Entwicklung.**
 
 - Der native PAL-Build zeigt die Intros, den Titelbildschirm und das Originalmenü **SELECT GAME** mit **NEW GAME** und **LOAD GAME**.
 - Nach der Trennung des Audio-DMA-Puffers vom Spielspeicher trat der VIF1-Stillstand im Test über zwei Millionen Dispatches nicht mehr auf. 2.584 PCM-Blöcke enthielten ein Signal. Die hörbare Windows-Ausgabe steht noch zur Prüfung aus.
-- Das Spiel las Start am Titelbildschirm und Kreuz auf **NEW GAME**. Danach erschien die originale Namenseingabe **SAVE NAME**. Ein Windows-Spielstand und der Einstieg in eine spielbare Mission sind noch nicht verifiziert.
+- Das Spiel las Start am Titelbildschirm und Kreuz auf **NEW GAME**. Danach erschienen **SAVE NAME** und im frischen Profil der Originalhinweis **NO GAME DATA WAS FOUND**. Ein Windows-Spielstand und der Einstieg in eine spielbare Mission sind noch nicht verifiziert.
 
 [Meilenstein-Stand und Screenshots](docs/meilenstein-3-fortschritt.md). Die Bilder stammen aus lokalen Diagnose-Builds, die neuer als die öffentliche Testfassung sind.
 

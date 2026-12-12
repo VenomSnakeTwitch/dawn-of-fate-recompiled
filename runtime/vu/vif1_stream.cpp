@@ -1,4 +1,6 @@
 #include "vif1_stream.h"
+#include <cstdlib>
+#include <iostream>
 #include <utility>
 
 namespace dawn::vu {
@@ -116,8 +118,16 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
             pos += payload_words;
             break;
         }
-        case 0x6C: { // UNPACK V4-32, unmasked and contiguous
-            if (mode_ || !(cycle_ & 255u) || (cycle_ & 255u) != (cycle_ >> 8)) {
+        case 0x6C: { // UNPACK V4-32, unmasked, contiguous or skipping writes
+            const unsigned cycleLength = cycle_ & 255u;
+            const unsigned writeLength = (cycle_ >> 8) ? (cycle_ >> 8) : 256u;
+            if (mode_ || writeLength > cycleLength) {
+                if (std::getenv("DAWN_TRACE_VIF_DMA")) {
+                    static thread_local unsigned reports = 0;
+                    if (reports++ < 4)
+                        std::cerr << "[vif1:unpack] unsupported cycle=0x" << std::hex << cycle_
+                                  << " mode=" << static_cast<unsigned>(mode_) << std::dec << '\n';
+                }
                 return {VifStatus::unsupported, pos, cmd};
             }
             if (words.size() - pos - 1 < 4 * num) {
@@ -126,7 +136,8 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
             const auto first = (imm + ((imm & 0x8000u) ? tops_ : 0)) & 1023u;
             for (unsigned index = 0; index < num; ++index) {
                 const auto quad = words.subspan(pos + 1 + 4 * index, 4);
-                if (!executor_.write_data_quad((first + index) & 1023u, {quad[0], quad[1], quad[2], quad[3]})) {
+                const auto destination = first + (index / writeLength) * cycleLength + index % writeLength;
+                if (!executor_.write_data_quad(destination & 1023u, {quad[0], quad[1], quad[2], quad[3]})) {
                     return {VifStatus::invalid_address, pos, cmd};
                 }
             }

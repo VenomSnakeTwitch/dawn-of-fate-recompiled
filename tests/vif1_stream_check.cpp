@@ -72,7 +72,9 @@ int main() {
             }
             if (pair.lower == Opcode::op_LQ) {
                 const auto quad = (pair.lower_word & 1023u);
-                stream.insert(stream.end(), {0x6C018000u | ((quad - 16u) & 1023u), 123, 456, 789, 0});
+                stream.insert(stream.end(), {0x01000102u,
+                    0x6C028000u | ((quad - 18u) & 1023u),
+                    1, 2, 3, 4, 123, 456, 789, 0});
             }
             stream.push_back(0x14000000u | static_cast<std::uint32_t>(micro));
             stream.push_back(0);
