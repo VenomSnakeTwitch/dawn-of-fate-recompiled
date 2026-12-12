@@ -21,3 +21,7 @@ Das Spiel las Start, zeigte **SELECT GAME** und las Kreuz auf **NEW GAME**. Ein 
 Nach DONE meldet das Originalspiel, dass es im frischen Testprofil keine Spieldaten gefunden hat, und fordert zum Fortsetzen mit Kreuz auf.
 
 ![Originalhinweis auf fehlende Spielstände nach DONE](screenshots/no-save-data.png)
+
+Die VIF1-Laufzeit verarbeitet jetzt unmaskierte V4-8-Daten mit und ohne Vorzeichen. Der aktualisierte Windows-Build zeigte bei 1.000.000 Dispatches das PAL-Intro in 640 × 512 und kehrte im selben Lauf bei 1.600.000 zum Titelbild zurück. Durchgängige Wiedergabe und Missionseinstieg werden weiter geprüft.
+
+![PAL-Introframe aus dem V4-8-Build](screenshots/v4-8-pal-intro.png)

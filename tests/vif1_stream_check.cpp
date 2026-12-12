@@ -90,6 +90,17 @@ int main() {
                 top_checked = true;
             } else {
                 assert(vif.executor().state().vf[destination][0] == 123);
+                const auto quad = pair.lower_word & 1023u;
+                for (std::uint32_t unsignedFlag : {0u, 0x4000u}) {
+                    const std::uint32_t byteStream[]{0x01000101u, 0x6E010000u | unsignedFlag | quad,
+                        0xFF017F80u, 0x14000000u | static_cast<std::uint32_t>(micro)};
+                    const auto byteResult = vif.consume(byteStream);
+                    assert(byteResult.status == VifStatus::program_started && byteResult.consumed_words == 4);
+                    assert(vif.executor().step().status == StepStatus::advanced);
+                    const DataQuad expected{unsignedFlag ? 128u : 0xFFFFFF80u, 127u, 1u,
+                        unsignedFlag ? 255u : 0xFFFFFFFFu};
+                    assert(vif.executor().state().vf[destination] == expected);
+                }
                 unpack_checked = true;
             }
         }

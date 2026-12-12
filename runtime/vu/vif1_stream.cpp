@@ -118,7 +118,8 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
             pos += payload_words;
             break;
         }
-        case 0x6C: { // UNPACK V4-32, unmasked, contiguous or skipping writes
+        case 0x6C: // UNPACK V4-32
+        case 0x6E: { // UNPACK V4-8
             const unsigned cycleLength = cycle_ & 255u;
             const unsigned writeLength = (cycle_ >> 8) ? (cycle_ >> 8) : 256u;
             if (mode_ || writeLength > cycleLength) {
@@ -130,18 +131,29 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
                 }
                 return {VifStatus::unsupported, pos, cmd};
             }
-            if (words.size() - pos - 1 < 4 * num) {
+            const unsigned wordsPerVector = opcode == 0x6E ? 1u : 4u;
+            const unsigned payloadWords = wordsPerVector * num;
+            if (words.size() - pos - 1 < payloadWords) {
                 return {VifStatus::need_words, pos, cmd};
             }
             const auto first = (imm + ((imm & 0x8000u) ? tops_ : 0)) & 1023u;
             for (unsigned index = 0; index < num; ++index) {
-                const auto quad = words.subspan(pos + 1 + 4 * index, 4);
+                const auto source = pos + 1 + wordsPerVector * index;
+                DataQuad quad{};
+                if (opcode == 0x6E) {
+                    for (unsigned lane = 0; lane < quad.size(); ++lane) {
+                        const auto component = (words[source] >> (8 * lane)) & 255u;
+                        quad[lane] = (imm & 0x4000u) || component < 128u ? component : component | 0xFFFFFF00u;
+                    }
+                } else {
+                    quad = {words[source], words[source + 1], words[source + 2], words[source + 3]};
+                }
                 const auto destination = first + (index / writeLength) * cycleLength + index % writeLength;
-                if (!executor_.write_data_quad(destination & 1023u, {quad[0], quad[1], quad[2], quad[3]})) {
+                if (!executor_.write_data_quad(destination & 1023u, quad)) {
                     return {VifStatus::invalid_address, pos, cmd};
                 }
             }
-            pos += 4 * num;
+            pos += payloadWords;
             break;
         }
         default:

@@ -21,3 +21,7 @@ The game read Start, displayed **SELECT GAME** and read Cross on **NEW GAME**. A
 After DONE, the original game reports that it found no game data in the fresh test profile and asks the player to press Cross to continue.
 
 ![Original no-save-data prompt after DONE](screenshots/no-save-data.png)
+
+The VIF1 runtime now handles signed and unsigned unmasked V4-8 data. The updated Windows build showed the 640×512 PAL intro at 1,000,000 dispatches and returned to the title screen at 1,600,000 in the same run. Continuous playback and mission entry are still being verified.
+
+![PAL intro frame from the V4-8 build](screenshots/v4-8-pal-intro.png)
