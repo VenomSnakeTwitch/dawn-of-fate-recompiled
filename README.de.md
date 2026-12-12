@@ -2,6 +2,29 @@
 
 **Deutsch** · [English](README.md)
 
+> [!WARNING]
+> ## ⚠️ Frühe Entwicklungsphase – Technische Vorschau
+>
+> Terminator: Dawn of Fate Recomp ist ein inoffizielles natives
+> Windows-x64-Rekompilierungsprojekt auf Basis der originalen
+> PlayStation-2-Version (PAL – SLES-50922).
+>
+> - 🚧 Das Projekt befindet sich in aktiver Entwicklung
+> - ❌ Noch kein spielbarer Build verfügbar
+> - 🧪 Aktuelle Releases dienen ausschließlich technischen Tests
+>   und der Fehleranalyse
+> - ✅ Im RecompLauncher gelistet
+> - ✅ Verifizierter Entwickler im RecompLauncher
+> - 💿 Eine legal erworbene Kopie des Originalspiels wird benötigt
+>
+> Die aktuellen Releases stellen nicht das fertige Spiel dar.
+> Funktionen, Kompatibilität und Performance können sich im
+> Laufe der Entwicklung erheblich ändern.
+>
+> Vielen Dank für dein Interesse, deine Geduld und deine Unterstützung!
+>
+> **Entwickelt von VenomSnake_Twitch**
+
 Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Terminator: Dawn of Fate (SLES-50922). Das Projekt übersetzt das PS2-Hauptprogramm statisch nach C++ und stellt eine native Laufzeit für PS2-Hardware und Systemdienste bereit.
 
 ## Entwicklungsstand
