@@ -617,9 +617,8 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcFlush(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    int32_t flushMemoryCardFile(int32_t fd)
     {
-        const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
         int32_t result = kMcResultNoEntry;
         {
             std::lock_guard<std::mutex> lock(g_mcStateMutex);
@@ -630,6 +629,13 @@ namespace ps2_stubs
             }
             setMcCommandResultLocked(kMcCmdFlush, result);
         }
+        return result;
+    }
+
+    void sceMcFlush(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
+        flushMemoryCardFile(fd);
         setReturnS32(ctx, 0);
     }
 

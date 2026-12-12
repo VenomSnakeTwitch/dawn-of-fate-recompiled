@@ -901,11 +901,11 @@ namespace ps2_stubs
                             }
                         }
                     }
-                    else if (operation == 0x03 && receiveSize == 4 && arguments && sendSize == 48)
+                    else if ((operation == 0x03 || operation == 0x0A) && receiveSize == 4 && arguments && sendSize == 48)
                     {
                         int32_t fd = 0;
                         std::memcpy(&fd, arguments, sizeof(fd));
-                        response[0] = closeMemoryCardFile(fd);
+                        response[0] = operation == 0x03 ? closeMemoryCardFile(fd) : flushMemoryCardFile(fd);
                     }
                     else if (operation == 0x05 && receiveSize == 4 && arguments && sendSize == 48)
                     {

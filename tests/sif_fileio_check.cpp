@@ -694,7 +694,10 @@ int main(int argc, char** argv) {
     const std::array<std::uint32_t, 12> writePacket{static_cast<std::uint32_t>(saveFd),
         0, 0, 1, 0, 3, read_address, 0, 0x007100a5};
     assert(mcRpc(0x06, writePacket) == saveBytes.size());
+    const std::array<std::int32_t, 12> flushPacket{saveFd};
+    assert(mcRpc(0x0A, flushPacket) == 0);
     assert(closeSave(saveFd) == 0);
+    assert(mcRpc(0x0A, flushPacket) == -4);
     const auto loadFd = openSave(PS2_FIO_O_RDONLY);
     assert(loadFd >= 0);
     std::memset(ram + read_address, 0xcc, saveBytes.size() + 3);
