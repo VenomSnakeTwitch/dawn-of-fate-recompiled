@@ -47,6 +47,8 @@ Melde dich über die [Issues](https://github.com/VenomSnakeTwitch/dawn-of-fate-r
 
 Du kannst das Repository gerne [forken](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/fork) und Fortschritte mit [VenomSnakeTwitch](https://github.com/VenomSnakeTwitch) teilen. Öffne für fertige Änderungen einen Pull Request. Für Zwischenstände eignen sich ein Entwurfs-Pull-Request oder ein Issue mit einem Link zu deinem Fork, Branch oder Commit und kurzen Prüfschritten. Das Repository enthält Laufzeit, Recompiler-Konfiguration und -Skripte, PS2Recomp-Quellen, Build-Dateien und Regressionstests. Halte Original-Disc, BIOS, extrahierte Assets und Testbinärdateien aus Issues und Pull Requests heraus.
 
+**Was in einen Beitrag gehört.** Reiche relevante Quellcodeänderungen, gezielte Regressionstests mit synthetischen Testdaten, nötige Build- oder Testkonfiguration und reproduzierbare Prüfschritte ein. Teile bereinigte Diagnoseauszüge oder Screenshots nur, wenn sie nötig und sicher teilbar sind. Disc- und BIOS-Abbilder, Originaldateien und Medien, persönliche Spielstände, generierte Recompilation-Dateien, lokale Build-Ausgaben, temporäre Diagnosedaten, Zugangsdaten und personenbezogene Informationen gehören weder in Commits noch in Issues oder Pull Requests.
+
 ## Aus der eigenen PAL-Disc bauen
 
 Benötigt werden Windows x64, PowerShell 7, Python 3.14, CMake, Ninja, Git und eine Windows-Clang-Toolchain mit C/C++-Laufzeit und Windows-Ressourcenwerkzeugen im PATH. Der eingebundene PS2Recomp-Quellstand enthält lokale Änderungen und die Lizenz des Ursprungsprojekts. CMake lädt benötigte Abhängigkeiten nach.

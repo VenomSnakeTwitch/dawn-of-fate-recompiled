@@ -50,6 +50,8 @@ If you make progress in your fork, please share it with the maintainer, [VenomSn
 
 This repository contains the runtime, recompiler configuration and scripts, vendored PS2Recomp sources, build definitions, and regression tests needed to contribute. The game disc, PS2 BIOS, extracted assets and test binaries are kept outside the repository. Please keep those files out of issues and pull requests as well.
 
+**What to submit.** Include relevant source changes, focused regression tests with synthetic fixtures, required build or test configuration, and reproducible instructions. Share a sanitized diagnostic excerpt or screenshot only when it is needed and safe to share. Keep disc and BIOS images, original game files and media, personal saves, generated recompilation files, local build output, temporary diagnostics, credentials and personal information out of commits, issues and pull requests.
+
 ## Build from your own PAL disc
 
 Use Windows x64, PowerShell 7, Python 3.14, CMake, Ninja, Git and a Windows-targeting Clang toolchain with the C/C++ runtime and Windows resource tools on PATH. The vendored PS2Recomp tree includes local changes and its upstream license. CMake fetches upstream build dependencies as needed.
