@@ -374,6 +374,28 @@ int main() {
     assert(direct_link.advance(1, 0).channel.status == ChannelStatus::idle);
     assert(submissions == 1 && direct_link.path2_packets() == 1);
 
+    // PAL V2-32: the REF tag carries UNPACK in its upper transfer word.
+    {
+        PS2Memory unpack_ee;
+        assert(unpack_ee.initialize(256));
+        EeVif1 unpack_link(unpack_ee);
+        unpack_ee.write32(0, 0x30000002u); // REF, two external qwords
+        unpack_ee.write32(4, 0x80u);
+        unpack_ee.write32(8, 0x01000101u); // STCYCL: one write per cycle
+        unpack_ee.write32(12, 0x6404800eu);
+        for (unsigned i = 0; i < 8; ++i)
+            unpack_ee.write32(0x80 + 4 * i, 0x3f800000u + i);
+        unpack_ee.write32(16, 0x70000000u); // END, no payload
+        unpack_ee.write32(24, 0x06008000u); // MSKPATH3 verifies command framing
+        unpack_ee.write32(d_ctrl, 1);
+        unpack_ee.write32(d1_chcr, 0x145);
+        const auto ref = unpack_link.advance(1, 0);
+        assert(ref.channel.dma && ref.channel.dma->status == DmaStatus::tag_budget);
+        assert(!unpack_ee.isPath3Masked());
+        assert(unpack_link.advance(1, 0).channel.status == ChannelStatus::complete);
+        assert(unpack_ee.isPath3Masked());
+    }
+
     // Tag-transfer words reach the same GIF mask as the legacy VIF handler.
     PS2Memory mask_ee;
     assert(mask_ee.initialize(256));

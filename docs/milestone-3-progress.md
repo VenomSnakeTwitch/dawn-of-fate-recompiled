@@ -25,3 +25,7 @@ After DONE, the original game reports that it found no game data in the fresh te
 The VIF1 runtime now handles signed and unsigned unmasked V4-8 data. The updated Windows build showed the 640×512 PAL intro at 1,000,000 dispatches and returned to the title screen at 1,600,000 in the same run. Continuous playback and mission entry are still being verified.
 
 ![PAL intro frame from the V4-8 build](screenshots/v4-8-pal-intro.png)
+
+The native VIF1 runtime now handles V2-32 and MSCNT. The 3.5-million-dispatch run showed the original save-slot screen after the saving prompt. A synthetic test also passed for creating, reopening, reading and deleting a file through the native save backend. Saving from the original menu and entering a mission remain open.
+
+![Original PAL save-slot screen](screenshots/pal-save-slots.png)

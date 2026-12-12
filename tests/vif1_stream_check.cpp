@@ -29,6 +29,7 @@ int main() {
     direct[0] = 0x51000001u;
     assert(direct_vif.consume(direct).status == VifStatus::complete && direct_packets == 2);
 
+    bool continued = false;
     std::size_t uploaded = 0;
     for (const auto& packet : packets()) {
         Vif1 vif;
@@ -51,8 +52,24 @@ int main() {
         assert(vif.executor().state().pc == packet.destination_byte_offset);
         const auto waiting = vif.consume({&flush, 1});
         assert(waiting.status == VifStatus::vu_busy && waiting.consumed_words == 0);
+        constexpr std::uint32_t resume = 0x17000000u;
+        const auto busy = vif.consume({&resume, 1});
+        assert(busy.status == VifStatus::vu_busy && busy.consumed_words == 0);
+        for (std::size_t i = 0; !continued && i + 2 < packet.instructions.size(); ++i) {
+            if ((packet.instructions[i].upper_word & 0x40000000u) == 0) continue;
+            const auto entry = packet.destination_byte_offset + static_cast<std::uint32_t>(i) * 8u;
+            vif.executor().start(entry, {});
+            if (vif.executor().step().status != StepStatus::advanced ||
+                vif.executor().step().status != StepStatus::halted ||
+                vif.executor().state().pc != entry + 16) continue;
+            const auto resumed = vif.consume({&resume, 1});
+            assert(resumed.status == VifStatus::program_started && resumed.consumed_words == 1);
+            assert(vif.executor().state().pc == entry + 16 && !vif.executor().halted());
+            continued = true;
+        }
         ++uploaded;
     }
+    assert(continued);
     bool top_checked = false, unpack_checked = false;
     for (const auto& packet : packets()) {
         for (std::size_t index = 0; index < packet.instructions.size(); ++index) {
@@ -101,6 +118,15 @@ int main() {
                         unsignedFlag ? 255u : 0xFFFFFFFFu};
                     assert(vif.executor().state().vf[destination] == expected);
                 }
+                const std::uint32_t pairStream[]{0x64010000u | quad, 0x3f800000u, 0x80000000u,
+                    0x14000000u | static_cast<std::uint32_t>(micro)};
+                const auto splitResult = vif.consume(std::span(pairStream).first(2));
+                assert(splitResult.status == VifStatus::need_words && splitResult.consumed_words == 0);
+                const auto pairResult = vif.consume(pairStream);
+                assert(pairResult.status == VifStatus::program_started && pairResult.consumed_words == 4);
+                assert(vif.executor().step().status == StepStatus::advanced);
+                const DataQuad replicated{0x3f800000u, 0x80000000u, 0x3f800000u, 0x80000000u};
+                assert(vif.executor().state().vf[destination] == replicated);
                 unpack_checked = true;
             }
         }

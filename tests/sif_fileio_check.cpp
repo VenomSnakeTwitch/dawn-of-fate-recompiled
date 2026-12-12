@@ -3,6 +3,7 @@
 #include "Stubs/SIF.h"
 #include "Stubs/Pad.h"
 #include "Stubs/Audio.h"
+#include "Stubs/MemoryCard.h"
 #include "Stubs/CD.h"
 #include "Syscalls/FileIO.h"
 #include "Syscalls/Thread.h"
@@ -664,6 +665,39 @@ int main(int argc, char** argv) {
     assert(runtime.memory().read32(result_address) == 0);
     assert(runtime.memory().read32(mcInfoAddress) == '/');
     assert(runtime.memory().read32(mcInfoAddress + 1020) == 0);
+    // Check native persistence through the libmc bridge independently of PAL menu timing.
+    const auto saveName = "/dof-test-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+    std::memcpy(ram + args_address, saveName.c_str(), saveName.size() + 1);
+    using McCall = void (*)(std::uint8_t*, R5900Context*, PS2Runtime*);
+    const auto mc = [&](McCall call, std::uint32_t a0, std::uint32_t a1,
+                        std::uint32_t a2 = 0, std::uint32_t a3 = 0) {
+        R5900Context requestContext{};
+        SET_GPR_U32(&requestContext, 4, a0);
+        SET_GPR_U32(&requestContext, 5, a1);
+        SET_GPR_U32(&requestContext, 6, a2);
+        SET_GPR_U32(&requestContext, 7, a3);
+        call(ram, &requestContext, &runtime);
+        R5900Context syncContext{};
+        SET_GPR_U32(&syncContext, 6, result_address);
+        ps2_stubs::sceMcSync(ram, &syncContext, &runtime);
+        return static_cast<std::int32_t>(runtime.memory().read32(result_address));
+    };
+    assert(mc(ps2_stubs::sceMcOpen, 0, 0, args_address, PS2_FIO_O_RDONLY) == -4);
+    const auto saveFd = mc(ps2_stubs::sceMcOpen, 0, 0, args_address, PS2_FIO_O_WRONLY | PS2_FIO_O_CREAT);
+    assert(saveFd >= 0);
+    constexpr std::array<std::uint8_t, 4> saveBytes{0xa5, 0x00, 0x71, 0xff};
+    std::memcpy(ram + read_address, saveBytes.data(), saveBytes.size());
+    assert(mc(ps2_stubs::sceMcWrite, saveFd, read_address, saveBytes.size()) == saveBytes.size());
+    assert(mc(ps2_stubs::sceMcClose, saveFd, 0) == 0);
+    const auto loadFd = mc(ps2_stubs::sceMcOpen, 0, 0, args_address, PS2_FIO_O_RDONLY);
+    assert(loadFd >= 0);
+    std::memset(ram + read_address, 0, saveBytes.size());
+    assert(mc(ps2_stubs::sceMcRead, loadFd, read_address, saveBytes.size()) == saveBytes.size());
+    assert(std::memcmp(ram + read_address, saveBytes.data(), saveBytes.size()) == 0);
+    assert(mc(ps2_stubs::sceMcClose, loadFd, 0) == 0);
+    assert(mc(ps2_stubs::sceMcDelete, 0, 0, args_address) == 0);
+    assert(mc(ps2_stubs::sceMcOpen, 0, 0, args_address, PS2_FIO_O_RDONLY) == -4);
+    std::cout << "Native save backend: create, close, reopen, read and delete passed.\n";
     SET_GPR_U32(&ctx, 2, 1); // ResetEE's number remains in the result register.
     SET_GPR_U32(&ctx, 3, 0x7C);
     SET_GPR_U32(&ctx, 4, 4);

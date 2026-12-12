@@ -58,14 +58,14 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
             if (opcode == 0x13 && flush_gif_)
                 flush_gif_();
             break;
+        case 0x14: // MSCAL
         case 0x15: // MSCALF
-            // Modeled GIF submissions are synchronous, so only a running VU1
-            // can hold the launch here.
-            if (vu_started_ && !executor_.halted())
+        case 0x17: { // MSCNT
+            // GIF submissions are synchronous in this runtime. MSCALF and
+            // MSCNT wait for VU1 before launching or resuming from TPC.
+            if (opcode != 0x14 && vu_started_ && !executor_.halted())
                 return {VifStatus::vu_busy, pos, cmd};
-            [[fallthrough]];
-        case 0x14: { // MSCAL
-            const auto pc = imm * 8u;
+            const auto pc = opcode == 0x17 ? executor_.state().pc : imm * 8u;
             if (!memory_.fetch(pc)) {
                 return {VifStatus::invalid_address, pos, cmd};
             }
@@ -118,6 +118,7 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
             pos += payload_words;
             break;
         }
+        case 0x64: // UNPACK V2-32
         case 0x6C: // UNPACK V4-32
         case 0x6E: { // UNPACK V4-8
             const unsigned cycleLength = cycle_ & 255u;
@@ -131,7 +132,7 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
                 }
                 return {VifStatus::unsupported, pos, cmd};
             }
-            const unsigned wordsPerVector = opcode == 0x6E ? 1u : 4u;
+            const unsigned wordsPerVector = opcode == 0x64 ? 2u : (opcode == 0x6E ? 1u : 4u);
             const unsigned payloadWords = wordsPerVector * num;
             if (words.size() - pos - 1 < payloadWords) {
                 return {VifStatus::need_words, pos, cmd};
@@ -145,6 +146,9 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
                         const auto component = (words[source] >> (8 * lane)) & 255u;
                         quad[lane] = (imm & 0x4000u) || component < 128u ? component : component | 0xFFFFFF00u;
                     }
+                } else if (opcode == 0x64) {
+                    // The hardware repeats XY in ZW for V2 uploads.
+                    quad = {words[source], words[source + 1], words[source], words[source + 1]};
                 } else {
                     quad = {words[source], words[source + 1], words[source + 2], words[source + 3]};
                 }
@@ -157,7 +161,7 @@ VifResult Vif1::consume(std::span<const std::uint32_t> words) {
             break;
         }
         default:
-            // TODO: Implement other UNPACK modes, MSCNT and further DMA/GIF coordination.
+            // TODO: Implement other UNPACK modes and further DMA/GIF coordination.
             return {VifStatus::unsupported, pos, cmd};
         }
         ++pos;

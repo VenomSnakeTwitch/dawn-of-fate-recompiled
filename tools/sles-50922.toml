@@ -7,6 +7,8 @@ patch_cop0 = false
 patch_cache = false
 
 additional_function_starts = [
+    # Indirect calls reached after VU1 MSCNT in the PAL menu probe.
+    0x208AA0, 0x3A0D78,
     # SIF0 DMA callback, SET_SREG, CHANGE_SADDR and RPC_END.
     0x3D94C8, 0x3D8F58, 0x3D8F78, 0x3D99A0,
     # Output callback invoked indirectly at 0x3D8E70.

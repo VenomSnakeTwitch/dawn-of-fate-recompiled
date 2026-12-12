@@ -25,3 +25,7 @@ Nach DONE meldet das Originalspiel, dass es im frischen Testprofil keine Spielda
 Die VIF1-Laufzeit verarbeitet jetzt unmaskierte V4-8-Daten mit und ohne Vorzeichen. Der aktualisierte Windows-Build zeigte bei 1.000.000 Dispatches das PAL-Intro in 640 × 512 und kehrte im selben Lauf bei 1.600.000 zum Titelbild zurück. Durchgängige Wiedergabe und Missionseinstieg werden weiter geprüft.
 
 ![PAL-Introframe aus dem V4-8-Build](screenshots/v4-8-pal-intro.png)
+
+Die native VIF1-Laufzeit verarbeitet jetzt V2-32 und MSCNT. Der Lauf über 3,5 Millionen Dispatches zeigte nach dem Speicherhinweis die originale Speicherplatzauswahl. Ein synthetischer Test bestätigte Anlegen, Wiederöffnen, Lesen und Löschen über die native Speicherschicht. Speichern aus dem Originalmenü und der Missionseinstieg bleiben offen.
+
+![Originale PAL-Speicherplatzauswahl](screenshots/pal-save-slots.png)
