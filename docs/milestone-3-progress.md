@@ -2,7 +2,7 @@
 
 [Deutsch](meilenstein-3-fortschritt.md) · **English**
 
-**2026-12-12 · About 32% complete**
+**2026-12-12 · About 33% complete**
 
 These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs.
 
@@ -26,8 +26,10 @@ The VIF1 runtime now handles signed and unsigned unmasked V4-8 data. The updated
 
 ![PAL intro frame from the V4-8 build](screenshots/v4-8-pal-intro.png)
 
-The native VIF1 runtime now handles V2-32 and MSCNT. The 3.5-million-dispatch run showed the original save-slot screen after the saving prompt. A synthetic test also passed for creating, reopening, reading and deleting a file through the native save backend. Saving from the original menu and entering a mission remain open.
+The native VIF1 runtime now handles V2-32 and MSCNT. The 3.5-million-dispatch run showed the original save-slot screen after the saving prompt. A synthetic test also passed for creating, reopening, reading and deleting a file through the native save backend. At that checkpoint, saving and mission entry were still unverified.
 
 ![Original PAL save-slot screen](screenshots/pal-save-slots.png)
 
 The PAL trace reached a previously unsupported MCSERV open call. The native runtime now routes directory creation, file open, read, write, close and delete through the Windows save backend. Packet-level tests cover a complete file lifecycle with a synthetic payload. Full PAL save and reload from the original menu are being tested with isolated profiles.
+
+The original PAL menu wrote a 6,672-byte save and four companion files in an isolated Windows profile. The native runtime confirmed the write length and close. A separate process is testing LOAD GAME against a copy of that save. Mission entry remains open.

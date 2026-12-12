@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](milestone-3-progress.md)
 
-**12.12.2026 · Rund 32 % abgeschlossen**
+**12.12.2026 · Rund 33 % abgeschlossen**
 
 Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922.
 
@@ -26,8 +26,10 @@ Die VIF1-Laufzeit verarbeitet jetzt unmaskierte V4-8-Daten mit und ohne Vorzeich
 
 ![PAL-Introframe aus dem V4-8-Build](screenshots/v4-8-pal-intro.png)
 
-Die native VIF1-Laufzeit verarbeitet jetzt V2-32 und MSCNT. Der Lauf über 3,5 Millionen Dispatches zeigte nach dem Speicherhinweis die originale Speicherplatzauswahl. Ein synthetischer Test bestätigte Anlegen, Wiederöffnen, Lesen und Löschen über die native Speicherschicht. Speichern aus dem Originalmenü und der Missionseinstieg bleiben offen.
+Die native VIF1-Laufzeit verarbeitet jetzt V2-32 und MSCNT. Der Lauf über 3,5 Millionen Dispatches zeigte nach dem Speicherhinweis die originale Speicherplatzauswahl. Ein synthetischer Test bestätigte Anlegen, Wiederöffnen, Lesen und Löschen über die native Speicherschicht. Zu diesem Zeitpunkt waren Speichern und Missionseinstieg noch offen.
 
 ![Originale PAL-Speicherplatzauswahl](screenshots/pal-save-slots.png)
 
 Der PAL-Trace erreichte einen bislang fehlenden MCSERV-Öffnungsaufruf. Die native Laufzeit leitet Ordneranlage, Öffnen, Lesen, Schreiben, Schließen und Löschen an das Windows-Speicherbackend weiter. Tests auf Paketebene decken den vollständigen Dateizyklus mit Testdaten ab. Speichern und Laden aus dem Originalmenü werden mit getrennten PAL-Profilen geprüft.
+
+Das PAL-Originalmenü hat einen Spielstand mit 6.672 Byte und vier Begleitdateien in einem isolierten Windows-Profil gespeichert. Die native Laufzeit bestätigte die Schreiblänge und das Schließen der Datei. Ein neuer Prozess prüft LOAD GAME mit einer Kopie des Spielstands. Der Missionseinstieg bleibt offen.
