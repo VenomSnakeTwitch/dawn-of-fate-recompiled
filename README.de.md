@@ -43,6 +43,8 @@ Die [Windows-x64-Vorabversion](https://github.com/VenomSnakeTwitch/dawn-of-fate-
 
 ## Mithelfen
 
+**Neu im Projekt?** Lies die [deutsche Anleitung zur Mitarbeit](CONTRIBUTING.de.md) oder die [englische Anleitung](CONTRIBUTING.md) zur Entwicklungsumgebung, zum Kompilieren, Testen und Einreichen von Pull Requests.
+
 Melde dich über die [Issues](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/issues), wenn du den PAL-Start mit PCSX2 vergleichen, VIF1/DMA und GS untersuchen oder Windows-Änderungen testen möchtest. Gib Disc-Kennung, Build oder Commit, Schritte zur Reproduktion und einen kurzen Logauszug an.
 
 Du kannst das Repository gerne [forken](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/fork) und Fortschritte mit [VenomSnakeTwitch](https://github.com/VenomSnakeTwitch) teilen. Öffne für fertige Änderungen einen Pull Request. Für Zwischenstände eignen sich ein Entwurfs-Pull-Request oder ein Issue mit einem Link zu deinem Fork, Branch oder Commit und kurzen Prüfschritten. Das Repository enthält Laufzeit, Recompiler-Konfiguration und -Skripte, PS2Recomp-Quellen, Build-Dateien und Regressionstests. Halte Original-Disc, BIOS, extrahierte Assets und Testbinärdateien aus Issues und Pull Requests heraus.

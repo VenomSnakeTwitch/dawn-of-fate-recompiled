@@ -44,6 +44,8 @@ The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.5) requi
 
 ## How to help
 
+**New contributors:** Read the [English contribution guide](CONTRIBUTING.md) or the [German contribution guide](CONTRIBUTING.de.md) for environment setup, building, testing and submitting pull requests.
+
 Open an [issue](../../issues) if you can help compare PAL boot behavior with PCSX2, inspect VIF1/DMA and GS behavior, or test Windows runtime changes. For a report, include the PAL serial, the build or commit, the reproduction steps and a short trace excerpt. Feel free to [fork the repository](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/fork), experiment in your own copy, and share what you find.
 
 If you make progress in your fork, please share it with the maintainer, [VenomSnakeTwitch](https://github.com/VenomSnakeTwitch), so development can continue from your work. Open a pull request for changes you would like reviewed or merged. Work in progress is welcome too. Open a draft pull request or an [issue](../../issues) with a link to your fork, branch, or commit and a short note on what works and how to reproduce it.
