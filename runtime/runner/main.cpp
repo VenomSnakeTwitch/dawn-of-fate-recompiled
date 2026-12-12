@@ -20,6 +20,18 @@
 
 namespace {
 
+// Four hex digits represent the active-low DualShock buttons. Missing or
+// malformed input releases the buttons, including during an incomplete write.
+std::uint16_t readProbePadFile(const std::filesystem::path& path) {
+    char digits[4]{};
+    std::ifstream input(path, std::ios::binary);
+    if (!input.read(digits, sizeof(digits)) || input.peek() != std::char_traits<char>::eof())
+        return 0xFFFFu;
+    std::uint16_t mask = 0xFFFFu;
+    const auto parsed = std::from_chars(digits, digits + sizeof(digits), mask, 16);
+    return parsed.ec == std::errc{} && parsed.ptr == digits + sizeof(digits) ? mask : 0xFFFFu;
+}
+
 bool exportProbeFrame(GS& gs, const std::filesystem::path& destination) {
     std::vector<std::uint8_t> rgba;
     std::uint32_t width = 0;
@@ -331,6 +343,9 @@ int main(int argc, char** argv) {
             remaining.remove_prefix(comma + 1);
         }
     }
+    const auto* padFileValue = probe ? _wgetenv(L"DAWN_PROBE_PAD_FILE") : nullptr;
+    const std::filesystem::path probePadFile = padFileValue ? padFileValue : L"";
+    std::uint16_t lastFileMask = 0xFFFFu;
     const auto* probeFrame = probe ? _wgetenv(L"DAWN_PROBE_FRAME") : nullptr;
     unsigned probeFrameStride = 0;
     if (const char* stride = probe ? std::getenv("DAWN_PROBE_FRAME_STRIDE") : nullptr) {
@@ -412,6 +427,18 @@ int main(int argc, char** argv) {
                 lastCaptureTick = ps2_syscalls::GetCurrentVSyncTick();
                 std::cout << "[probe:pad] mask=0x" << std::hex << probePadMask << std::dec
                           << " pressed at dispatch " << dispatches << std::endl;
+            }
+            if (!startFramesLeft && nextPadStep == padSteps.size() && !probePadFile.empty()) {
+                const auto mask = readProbePadFile(probePadFile);
+                if (mask != lastFileMask) {
+                    lastFileMask = mask;
+                    if (mask == 0xFFFFu)
+                        ps2_stubs::clearPadOverrideState();
+                    else
+                        ps2_stubs::setPadOverrideState(mask, 128, 128, 128, 128);
+                    std::cout << "[probe:pad-file] mask=0x" << std::hex << mask << std::dec
+                              << " dispatch=" << dispatches << std::endl;
+                }
             }
             ps2_stubs::publishSifPadFrames(runtime);
             if (startFramesLeft && (startFramesLeft > 1 || dispatches - padPressedAt >= holdDispatches) &&

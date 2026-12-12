@@ -67,6 +67,8 @@ Extrahierte Spieldateien und aus der Disc erzeugte EE- und VU-Quellen bleiben lo
 
 [Architektur](docs/architektur.md) · [Renderer-Konzept](docs/renderer.md) · [Grafik- und Performance-Roadmap](docs/roadmap-grafik-performance.md)
 
+Für eine Live-Diagnose setze `DAWN_PROBE_PAD_FILE` auf eine lokale Textdatei mit genau vier ASCII-Hexziffern ohne Zeilenumbruch. `FFF7` steht für Start, `FFBF` für Abwärts, `BFFF` für Kreuz und `FFFF` für Loslassen. Die Datei wird nach Abschluss etwaiger Skripteingaben gelesen. Mit `DAWN_TRACE_PAL_PAD_READ=1` zeigt das Log, wann das Spiel eine geänderte Maske liest.
+
 ## Launcher-Vorschau
 
 Öffne die [deutsche Launcher-Vorschau](resources/launcher/launcher.html) oder die [englische Launcher-Vorschau](resources/launcher/launcher.html?lang=en) im Browser. Die Medien sind optionale lokale Dateien. Die Vorschau läuft unabhängig von der nativen EXE.

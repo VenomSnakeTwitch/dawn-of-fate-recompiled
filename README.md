@@ -70,6 +70,8 @@ The extracted game files and EE/VU sources generated directly from the disc stay
 
 See [architecture notes](docs/architecture.md), the [renderer design](docs/renderer.en.md) and the [graphics and performance roadmap](docs/roadmap-graphics-performance.md).
 
+For a live diagnostic, set `DAWN_PROBE_PAD_FILE` to a local text file and write exactly four ASCII hexadecimal digits without a newline. Use `FFF7` for Start, `FFBF` for Down, `BFFF` for Cross, and `FFFF` to release. Input from the file is read after any scripted steps finish. Set `DAWN_TRACE_PAL_PAD_READ=1` to log when the guest reads a changed mask.
+
 ## Launcher preview
 
 Open the [English launcher preview](resources/launcher/launcher.html?lang=en) or the [German launcher preview](resources/launcher/launcher.html) in a browser to inspect the UI prototype. Its audiovisual references are optional local files. The preview is independent of the native executable.
