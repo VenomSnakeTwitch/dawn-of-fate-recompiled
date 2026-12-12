@@ -12,11 +12,11 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 - Nach der Trennung des Audio-DMA-Puffers vom Spielspeicher trat der VIF1-Stillstand im Test über zwei Millionen Dispatches nicht mehr auf. 2.584 PCM-Blöcke enthielten ein Signal. Die hörbare Windows-Ausgabe steht noch zur Prüfung aus.
 - Das Spiel las Start am Titelbildschirm und Kreuz auf **NEW GAME**. Danach erschienen **SAVE NAME** und im frischen Profil der Originalhinweis **NO GAME DATA WAS FOUND**. Ein Windows-Spielstand und der Einstieg in eine spielbare Mission sind noch nicht verifiziert.
 
-[Meilenstein-Stand und Screenshots](docs/meilenstein-3-fortschritt.md). Die Bilder stammen aus lokalen Diagnose-Builds, die neuer als die öffentliche Testfassung sind.
+[Meilenstein-Stand und Screenshots](docs/meilenstein-3-fortschritt.md). Die Bilder stammen aus längeren lokalen Diagnoseläufen.
 
 ## Windows-Testbuild
 
-Die [Windows-x64-Vorabversion](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/releases/tag/v0.0.1-test.1) benötigt deine eigene PS2-**PAL**-Ausgabe mit der Kennung **SLES-50922**. NTSC und andere Kennungen sind mit diesem Build nicht kompatibel. Extrahiere die Disc nach der Anleitung unten.
+Die [Windows-x64-Vorabversion](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/releases/tag/v0.0.1-test.2) benötigt deine eigene PS2-**PAL**-Ausgabe mit der Kennung **SLES-50922**. NTSC und andere Kennungen sind mit diesem Build nicht kompatibel. Extrahiere die Disc nach der Anleitung unten.
 
 ## Mithelfen
 

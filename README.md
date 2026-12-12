@@ -12,12 +12,12 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 - Separating the audio DMA buffer from game-managed memory resolved the previously observed VIF1 stall in a two-million-dispatch run. The PAL audio probe measured 2,584 blocks with nonzero PCM samples. Audible Windows playback still needs verification.
 - The guest read Start at the title screen and Cross on **NEW GAME**. The game then displayed **SAVE NAME** and the original **NO GAME DATA WAS FOUND** prompt on a fresh profile. Creating a Windows save and starting a playable mission are still under investigation.
 
-[View the milestone screenshots](docs/milestone-3-progress.md). They come from local diagnostic builds that are newer than the linked public test build.
+[View the milestone screenshots](docs/milestone-3-progress.md). They come from longer local diagnostic runs.
 
 
 ## Windows test build
 
-The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.1) requires your own PlayStation 2 **PAL** copy of Terminator: Dawn of Fate, serial **SLES-50922**. NTSC and other serials are unsupported. Extract the disc using the instructions below before running the test build.
+The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.2) requires your own PlayStation 2 **PAL** copy of Terminator: Dawn of Fate, serial **SLES-50922**. NTSC and other serials are unsupported. Extract the disc using the instructions below before running the test build.
 
 ## How to help
 
