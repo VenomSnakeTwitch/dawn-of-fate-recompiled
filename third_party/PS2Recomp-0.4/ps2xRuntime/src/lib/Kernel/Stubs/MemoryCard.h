@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ps2_stubs.h"
+#include <span>
 #include <string>
 
 namespace ps2_stubs
@@ -10,6 +11,7 @@ namespace ps2_stubs
                                       std::string &currentDir);
     void sceMcChdir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    int32_t deleteMemoryCardEntry(int32_t port, int32_t slot, const std::string &path);
     void sceMcDelete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcEnd(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcFlush(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
@@ -27,14 +29,19 @@ namespace ps2_stubs
     void sceMcGetInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcGetSlotMax(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcInit(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    int32_t createMemoryCardDirectory(int32_t port, int32_t slot, const std::string &path);
     void sceMcMkdir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    int32_t openMemoryCardFile(int32_t port, int32_t slot, const std::string &path, uint32_t flags);
+    int32_t closeMemoryCardFile(int32_t fd);
     void sceMcOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    int32_t readMemoryCardFile(int32_t fd, std::span<uint8_t> destination);
     void sceMcRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcRename(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcSeek(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcSetFileInfo(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcSync(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcUnformat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    int32_t writeMemoryCardFile(int32_t fd, std::span<const uint8_t> prefix, std::span<const uint8_t> body);
     void sceMcWrite(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void mcCallMessageTypeSe(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void mcCheckReadStartConfigFile(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);

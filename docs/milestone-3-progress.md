@@ -29,3 +29,5 @@ The VIF1 runtime now handles signed and unsigned unmasked V4-8 data. The updated
 The native VIF1 runtime now handles V2-32 and MSCNT. The 3.5-million-dispatch run showed the original save-slot screen after the saving prompt. A synthetic test also passed for creating, reopening, reading and deleting a file through the native save backend. Saving from the original menu and entering a mission remain open.
 
 ![Original PAL save-slot screen](screenshots/pal-save-slots.png)
+
+The PAL trace reached a previously unsupported MCSERV open call. The native runtime now routes directory creation, file open, read, write, close and delete through the Windows save backend. Packet-level tests cover a complete file lifecycle with a synthetic payload. Full PAL save and reload from the original menu are being tested with isolated profiles.

@@ -519,9 +519,8 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    int32_t closeMemoryCardFile(int32_t fd)
     {
-        const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
         int32_t result = kMcResultNoEntry;
         {
             std::lock_guard<std::mutex> lock(g_mcStateMutex);
@@ -536,15 +535,18 @@ namespace ps2_stubs
             }
             setMcCommandResultLocked(kMcCmdClose, result);
         }
+        return result;
+    }
+
+    void sceMcClose(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
+        closeMemoryCardFile(fd);
         setReturnS32(ctx, 0);
     }
 
-    void sceMcDelete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    int32_t deleteMemoryCardEntry(int32_t port, int32_t slot, const std::string &path)
     {
-        const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
-        const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
-        const std::string path = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
-
         int32_t result = kMcResultNoEntry;
         {
             std::lock_guard<std::mutex> lock(g_mcStateMutex);
@@ -584,6 +586,16 @@ namespace ps2_stubs
 
             setMcCommandResultLocked(kMcCmdDelete, result);
         }
+        return result;
+    }
+
+    void sceMcDelete(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
+        const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
+        const std::string path = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
+
+        deleteMemoryCardEntry(port, slot, path);
         setReturnS32(ctx, 0);
     }
 
@@ -887,12 +899,8 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcMkdir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    int32_t createMemoryCardDirectory(int32_t port, int32_t slot, const std::string &path)
     {
-        const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
-        const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
-        const std::string path = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
-
         int32_t result = kMcResultNoEntry;
         {
             std::lock_guard<std::mutex> lock(g_mcStateMutex);
@@ -928,16 +936,21 @@ namespace ps2_stubs
 
             setMcCommandResultLocked(kMcCmdMkdir, result);
         }
-        setReturnS32(ctx, 0);
+        return result;
     }
 
-    void sceMcOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    void sceMcMkdir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
         const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
         const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
         const std::string path = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
-        const uint32_t flags = getRegU32(ctx, 7);
 
+        createMemoryCardDirectory(port, slot, path);
+        setReturnS32(ctx, 0);
+    }
+
+    int32_t openMemoryCardFile(int32_t port, int32_t slot, const std::string &path, uint32_t flags)
+    {
         int32_t result = kMcResultNoEntry;
         {
             std::lock_guard<std::mutex> lock(g_mcStateMutex);
@@ -991,43 +1004,60 @@ namespace ps2_stubs
             }
             setMcCommandResultLocked(kMcCmdOpen, result);
         }
+        return result;
+    }
+
+    void sceMcOpen(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
+        const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
+        const std::string path = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
+        const uint32_t flags = getRegU32(ctx, 7);
+
+        openMemoryCardFile(port, slot, path, flags);
         setReturnS32(ctx, 0);
+    }
+
+    int32_t readMemoryCardFile(int32_t fd, std::span<uint8_t> destination)
+    {
+        std::lock_guard<std::mutex> lock(g_mcStateMutex);
+        int32_t result = 0;
+        if (!destination.empty())
+        {
+            const auto it = g_mcFiles.find(fd);
+            if (it == g_mcFiles.end() || !it->second.file)
+            {
+                result = kMcResultNoEntry;
+            }
+            else
+            {
+                auto *file = it->second.file;
+                const auto bytesRead = std::fread(destination.data(), 1, destination.size(), file);
+                result = static_cast<int32_t>(bytesRead);
+                if (std::ferror(file))
+                {
+                    std::clearerr(file);
+                    result = kMcResultDeniedPermit;
+                }
+            }
+        }
+        setMcCommandResultLocked(kMcCmdRead, result);
+        return result;
     }
 
     void sceMcRead(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
     {
-        const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
-        const uint32_t dstAddr = getRegU32(ctx, 5);
-        const int32_t size = static_cast<int32_t>(getRegU32(ctx, 6));
-        uint8_t *dst = (size > 0) ? getMemPtr(rdram, dstAddr) : nullptr;
-
-        int32_t result = kMcResultNoEntry;
+        const auto fd = static_cast<int32_t>(getRegU32(ctx, 4));
+        const auto size = static_cast<int32_t>(getRegU32(ctx, 6));
+        auto *dst = size > 0 ? getMemPtr(rdram, getRegU32(ctx, 5)) : nullptr;
+        if (size > 0 && !dst)
         {
             std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            auto it = g_mcFiles.find(fd);
-            if (size <= 0)
-            {
-                result = 0;
-            }
-            else if (it == g_mcFiles.end() || !it->second.file)
-            {
-                result = kMcResultNoEntry;
-            }
-            else if (!dst)
-            {
-                result = kMcResultDeniedPermit;
-            }
-            else
-            {
-                const size_t bytesRead = std::fread(dst, 1u, static_cast<size_t>(size), it->second.file);
-                result = std::ferror(it->second.file) ? kMcResultDeniedPermit : static_cast<int32_t>(bytesRead);
-                if (std::ferror(it->second.file))
-                {
-                    std::clearerr(it->second.file);
-                }
-            }
-
-            setMcCommandResultLocked(kMcCmdRead, result);
+            setMcCommandResultLocked(kMcCmdRead, kMcResultDeniedPermit);
+        }
+        else
+        {
+            readMemoryCardFile(fd, dst ? std::span(dst, static_cast<size_t>(size)) : std::span<uint8_t>{});
         }
         setReturnS32(ctx, 0);
     }
@@ -1202,44 +1232,51 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcWrite(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    int32_t writeMemoryCardFile(int32_t fd, std::span<const uint8_t> prefix, std::span<const uint8_t> body)
     {
-        const int32_t fd = static_cast<int32_t>(getRegU32(ctx, 4));
-        const uint32_t srcAddr = getRegU32(ctx, 5);
-        const int32_t size = static_cast<int32_t>(getRegU32(ctx, 6));
-        const uint8_t *src = (size > 0) ? getConstMemPtr(rdram, srcAddr) : nullptr;
-
-        int32_t result = kMcResultNoEntry;
+        std::lock_guard<std::mutex> lock(g_mcStateMutex);
+        int32_t result = 0;
+        if (!prefix.empty() || !body.empty())
         {
-            std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            auto it = g_mcFiles.find(fd);
-            if (size <= 0)
-            {
-                result = 0;
-            }
-            else if (it == g_mcFiles.end() || !it->second.file)
+            const auto it = g_mcFiles.find(fd);
+            if (it == g_mcFiles.end() || !it->second.file)
             {
                 result = kMcResultNoEntry;
             }
-            else if (!src)
-            {
-                result = kMcResultDeniedPermit;
-            }
             else
             {
-                const size_t bytesWritten = std::fwrite(src, 1u, static_cast<size_t>(size), it->second.file);
-                result = std::ferror(it->second.file) ? kMcResultDeniedPermit : static_cast<int32_t>(bytesWritten);
-                if (!std::ferror(it->second.file))
+                auto *file = it->second.file;
+                size_t written = prefix.empty() ? 0 : std::fwrite(prefix.data(), 1, prefix.size(), file);
+                if (written == prefix.size() && !body.empty())
+                    written += std::fwrite(body.data(), 1, body.size(), file);
+                if (std::ferror(file) || std::fflush(file) != 0)
                 {
-                    std::fflush(it->second.file);
+                    std::clearerr(file);
+                    result = kMcResultDeniedPermit;
                 }
                 else
                 {
-                    std::clearerr(it->second.file);
+                    result = static_cast<int32_t>(written);
                 }
             }
+        }
+        setMcCommandResultLocked(kMcCmdWrite, result);
+        return result;
+    }
 
-            setMcCommandResultLocked(kMcCmdWrite, result);
+    void sceMcWrite(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const auto fd = static_cast<int32_t>(getRegU32(ctx, 4));
+        const auto size = static_cast<int32_t>(getRegU32(ctx, 6));
+        const auto *src = size > 0 ? getConstMemPtr(rdram, getRegU32(ctx, 5)) : nullptr;
+        if (size > 0 && !src)
+        {
+            std::lock_guard<std::mutex> lock(g_mcStateMutex);
+            setMcCommandResultLocked(kMcCmdWrite, kMcResultDeniedPermit);
+        }
+        else
+        {
+            writeMemoryCardFile(fd, {}, src ? std::span(src, static_cast<size_t>(size)) : std::span<const uint8_t>{});
         }
         setReturnS32(ctx, 0);
     }

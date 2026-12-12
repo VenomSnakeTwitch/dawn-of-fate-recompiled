@@ -861,7 +861,7 @@ namespace ps2_stubs
                         std::memcpy(destination, infoPacket.data(), sizeof(infoPacket));
                         response[0] = info.result;
                     }
-                    else if (operation == 0x0C && receiveSize == 4 && arguments && sendSize == 1044)
+                    else if ((operation == 0x02 || operation == 0x0C || operation == 0x0F) && receiveSize == 4 && arguments && sendSize == 1044)
                     {
                         std::array<uint32_t, 5> descriptor{};
                         std::memcpy(descriptor.data(), arguments, sizeof(descriptor));
@@ -871,19 +871,75 @@ namespace ps2_stubs
                         if (pathEnd == path + pathCapacity)
                             return false;
 
-                        auto *destination = descriptor[4]
-                            ? rpcEeRange(rdram, *runtime, descriptor[4], pathCapacity) : nullptr;
-                        if (descriptor[4] && !destination)
-                            return false;
-                        std::string currentDir;
-                        response[0] = changeMemoryCardDirectory(static_cast<int32_t>(descriptor[0]),
-                                                                static_cast<int32_t>(descriptor[1]),
-                                                                std::string(path, pathEnd), currentDir);
-                        if (destination)
+                        const auto port = static_cast<int32_t>(descriptor[0]);
+                        const auto slot = static_cast<int32_t>(descriptor[1]);
+                        const std::string name(path, pathEnd);
+                        if (operation == 0x02)
                         {
-                            std::memset(destination, 0, pathCapacity);
-                            std::memcpy(destination, currentDir.data(), std::min(currentDir.size(), pathCapacity - 1));
+                            constexpr uint32_t createDirectoryMode = 0x40;
+                            const auto flags = descriptor[2];
+                            response[0] = flags == createDirectoryMode
+                                ? createMemoryCardDirectory(port, slot, name)
+                                : openMemoryCardFile(port, slot, name, flags);
                         }
+                        else if (operation == 0x0F)
+                        {
+                            response[0] = deleteMemoryCardEntry(port, slot, name);
+                        }
+                        else
+                        {
+                            auto *destination = descriptor[4]
+                                ? rpcEeRange(rdram, *runtime, descriptor[4], pathCapacity) : nullptr;
+                            if (descriptor[4] && !destination)
+                                return false;
+                            std::string currentDir;
+                            response[0] = changeMemoryCardDirectory(port, slot, name, currentDir);
+                            if (destination)
+                            {
+                                std::memset(destination, 0, pathCapacity);
+                                std::memcpy(destination, currentDir.data(), std::min(currentDir.size(), pathCapacity - 1));
+                            }
+                        }
+                    }
+                    else if (operation == 0x03 && receiveSize == 4 && arguments && sendSize == 48)
+                    {
+                        int32_t fd = 0;
+                        std::memcpy(&fd, arguments, sizeof(fd));
+                        response[0] = closeMemoryCardFile(fd);
+                    }
+                    else if (operation == 0x05 && receiveSize == 4 && arguments && sendSize == 48)
+                    {
+                        std::array<uint32_t, 8> descriptor{};
+                        std::memcpy(descriptor.data(), arguments, sizeof(descriptor));
+                        const auto size = static_cast<int32_t>(descriptor[3]);
+                        if (size < 0)
+                            return false;
+                        auto *destination = size ? rpcEeRange(rdram, *runtime, descriptor[6], size) : nullptr;
+                        auto *alignment = rpcEeRange(rdram, *runtime, descriptor[7], 2 * sizeof(uint32_t));
+                        if ((size && !destination) || !alignment)
+                            return false;
+                        response[0] = readMemoryCardFile(static_cast<int32_t>(descriptor[0]),
+                            destination ? std::span(destination, static_cast<size_t>(size)) : std::span<uint8_t>{});
+                        // Synchronous host reads include the unaligned ends. Clear both
+                        // lengths so the guest completion callback has no bytes to copy.
+                        std::memset(alignment, 0, 2 * sizeof(uint32_t));
+                    }
+                    else if (operation == 0x06 && receiveSize == 4 && arguments && sendSize == 48)
+                    {
+                        std::array<uint32_t, 8> descriptor{};
+                        std::memcpy(descriptor.data(), arguments, sizeof(descriptor));
+                        const auto bodySize = static_cast<int32_t>(descriptor[3]);
+                        const auto prefixSize = descriptor[5];
+                        constexpr uint32_t maxInlineBytes = 16;
+                        if (bodySize < 0 || prefixSize > maxInlineBytes ||
+                            bodySize > INT32_MAX - static_cast<int32_t>(prefixSize))
+                            return false;
+                        const auto *body = bodySize != 0 ? rpcEeRange(rdram, *runtime, descriptor[6], bodySize) : nullptr;
+                        if (bodySize != 0 && !body)
+                            return false;
+                        response[0] = writeMemoryCardFile(static_cast<int32_t>(descriptor[0]),
+                            std::span(arguments + sizeof(descriptor), prefixSize),
+                            body ? std::span(body, static_cast<size_t>(bodySize)) : std::span<const uint8_t>{});
                     }
                     std::memcpy(result, response.data(), receiveSize);
                     static const bool traceMcServ = std::getenv("DAWN_TRACE_MCSERV") != nullptr;

@@ -29,3 +29,5 @@ Die VIF1-Laufzeit verarbeitet jetzt unmaskierte V4-8-Daten mit und ohne Vorzeich
 Die native VIF1-Laufzeit verarbeitet jetzt V2-32 und MSCNT. Der Lauf über 3,5 Millionen Dispatches zeigte nach dem Speicherhinweis die originale Speicherplatzauswahl. Ein synthetischer Test bestätigte Anlegen, Wiederöffnen, Lesen und Löschen über die native Speicherschicht. Speichern aus dem Originalmenü und der Missionseinstieg bleiben offen.
 
 ![Originale PAL-Speicherplatzauswahl](screenshots/pal-save-slots.png)
+
+Der PAL-Trace erreichte einen bislang fehlenden MCSERV-Öffnungsaufruf. Die native Laufzeit leitet Ordneranlage, Öffnen, Lesen, Schreiben, Schließen und Löschen an das Windows-Speicherbackend weiter. Tests auf Paketebene decken den vollständigen Dateizyklus mit Testdaten ab. Speichern und Laden aus dem Originalmenü werden mit getrennten PAL-Profilen geprüft.
