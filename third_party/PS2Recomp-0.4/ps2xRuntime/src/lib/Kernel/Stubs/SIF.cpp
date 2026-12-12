@@ -886,10 +886,15 @@ namespace ps2_stubs
                         }
                     }
                     std::memcpy(result, response.data(), receiveSize);
+                    static const bool traceMcServ = std::getenv("DAWN_TRACE_MCSERV") != nullptr;
                     static std::atomic<unsigned> samples{0};
-                    if (samples.fetch_add(1, std::memory_order_relaxed) < 16)
+                    static std::array<std::atomic<unsigned>, 256> operationSamples{};
+                    if (samples.fetch_add(1, std::memory_order_relaxed) < 16 ||
+                        (traceMcServ && operation < operationSamples.size() &&
+                         operationSamples[operation].fetch_add(1, std::memory_order_relaxed) < 8))
                         std::cerr << "[sif:mcserv] operation=0x" << std::hex << operation
-                                  << std::dec << " receive=" << receiveSize << " result=" << response[0] << '\n';
+                                  << std::dec << " send=" << sendSize << " receive=" << receiveSize
+                                  << " result=" << response[0] << '\n';
                     // TODO: Forward save-file commands to the native filesystem backend.
                 }
                 else if (service == PadMain || service == PadAux)

@@ -1,4 +1,5 @@
 #include "ee_vif1.h"
+#include "ps2_host_backend.h"
 #include "ps2_runtime.h"
 #include "ps2_syscalls.h"
 #include "ps2_runtime_macros.h"
@@ -517,6 +518,10 @@ int main(int argc, char** argv) {
             runtime.requestStop();
         }
     });
+    // Limit host presentation independently of the guest VBlank worker.
+    if (!probe) {
+        SetTargetFPS(30);
+    }
     runtime.run();
     runtime.setDispatchHook({});
     if (startFramesLeft)

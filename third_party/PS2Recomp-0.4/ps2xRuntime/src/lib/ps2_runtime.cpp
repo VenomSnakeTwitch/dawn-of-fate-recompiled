@@ -2100,18 +2100,23 @@ void PS2Runtime::run()
 
     uint64_t palPcmBlocks = 0;
     std::jthread palPcmWorker;
-    uint32_t palPcmGuestBuffer = 0;
 #if !defined(PLATFORM_VITA)
     const bool audioReady = IsAudioDeviceReady();
     const bool tracePcm = !present && std::getenv("DAWN_TRACE_ASP_PCM") != nullptr;
+    uint64_t nonSilentPcmBlocks = 0;
+    int pcmPeak = 0;
     // Keep guest PCM requests clocked even when the host has no audio device.
     constexpr uint32_t dmaBytes = 1024;
     constexpr uint32_t stackBytes = 0x4000;
-    palPcmGuestBuffer = guestMalloc(dmaBytes + stackBytes);
-    if (palPcmGuestBuffer)
+    // The guest owns its heap. Use runtime-reserved memory for the PCM DMA and callback.
+    const uint32_t pcmStack = reserveAsyncCallbackStack(dmaBytes + stackBytes);
+    if (pcmStack)
     {
-        const uint32_t pcmStack = palPcmGuestBuffer + dmaBytes + stackBytes - 16;
-        palPcmWorker = std::jthread([this, audioReady, tracePcm, palPcmGuestBuffer, pcmStack, &palPcmBlocks](std::stop_token stop) {
+        const uint32_t palPcmGuestBuffer = pcmStack + 16 - stackBytes - dmaBytes;
+        if (tracePcm)
+            std::cerr << "[asp:pcm] dma=0x" << std::hex << palPcmGuestBuffer
+                      << " stack=0x" << pcmStack << std::dec << "\n";
+        palPcmWorker = std::jthread([this, audioReady, tracePcm, palPcmGuestBuffer, pcmStack, &palPcmBlocks, &nonSilentPcmBlocks, &pcmPeak](std::stop_token stop) {
             using namespace std::chrono_literals;
             constexpr int framesPerBlock = 256;
             constexpr int framesPerBuffer = framesPerBlock * 4;
@@ -2136,6 +2141,18 @@ void PS2Runtime::run()
                         if (!stream.buffer)
                             nextSilentBlock = std::chrono::steady_clock::now() + 5333us;
                         ++palPcmBlocks;
+                        if (tracePcm)
+                        {
+                            int blockPeak = 0;
+                            for (size_t offset = 0; offset < planar.size(); offset += sizeof(int16_t))
+                            {
+                                int16_t sample;
+                                std::memcpy(&sample, planar.data() + offset, sizeof(sample));
+                                blockPeak = std::max(blockPeak, std::abs(static_cast<int>(sample)));
+                            }
+                            pcmPeak = std::max(pcmPeak, blockPeak);
+                            nonSilentPcmBlocks += blockPeak != 0;
+                        }
                         if (tracePcm && palPcmBlocks <= 8)
                             std::cerr << "[asp:pcm] received 256 stereo sampleframes\n";
                         if (stream.buffer)
@@ -2332,9 +2349,10 @@ void PS2Runtime::run()
         palPcmWorker.join();
         if (!present)
             std::cout << "[probe:pcm] transferred_blocks=" << palPcmBlocks << std::endl;
+        if (tracePcm)
+            std::cout << "[probe:pcm] non_silent_blocks=" << nonSilentPcmBlocks
+                      << " peak=" << pcmPeak << std::endl;
     }
-    if (palPcmGuestBuffer)
-        guestFree(palPcmGuestBuffer);
     if (present)
     {
         UnloadTexture(frameTex);
