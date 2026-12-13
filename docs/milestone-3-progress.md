@@ -2,7 +2,7 @@
 
 [Deutsch](meilenstein-3-fortschritt.md) · **English**
 
-**2026-12-12 · About 33% complete**
+**2026-12-13 · About 37% complete**
 
 These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs.
 
@@ -32,4 +32,10 @@ The native VIF1 runtime now handles V2-32 and MSCNT. The 3.5-million-dispatch ru
 
 The PAL trace reached a previously unsupported MCSERV open call. The native runtime now routes directory creation, file open, read, write, close and delete through the Windows save backend. Packet-level tests cover a complete file lifecycle with a synthetic payload. Full PAL save and reload from the original menu are being tested with isolated profiles.
 
-The original PAL menu wrote a 6,672-byte save and four companion files in an isolated Windows profile. The native runtime confirmed the write length and close. A separate process is testing LOAD GAME against a copy of that save. Mission entry remains open.
+The original PAL menu wrote a 6,672-byte save and four companion files in an isolated Windows profile. The native runtime confirmed the write length and close. At that checkpoint, reloading the save in a separate process and entering a mission were still open.
+
+## Windows PAL save and reload (2026-12-13)
+
+In isolated Windows tests, **LOAD GAME** read the full 6,672-byte PAL save and showed **LOAD COMPLETED**. Continuing opened the original load-slot menu. **NEW GAME** then saved **T1** in the first empty slot and showed **SAVE COMPLETED**. The transition to the main menu, the training mission, and in-game controls are still unverified. Audible Windows playback is still unverified.
+
+The native directory-listing regression checks names, sizes, wildcard filtering and continuation across multiple result pages. The Windows build and file-I/O regression passed. These checks do not establish that the game is playable. The pre-release ZIP remains the earlier diagnostic build.

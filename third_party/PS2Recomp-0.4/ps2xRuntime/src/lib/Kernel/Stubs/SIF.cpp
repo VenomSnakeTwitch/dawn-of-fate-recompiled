@@ -861,7 +861,7 @@ namespace ps2_stubs
                         std::memcpy(destination, infoPacket.data(), sizeof(infoPacket));
                         response[0] = info.result;
                     }
-                    else if ((operation == 0x02 || operation == 0x0C || operation == 0x0F) && receiveSize == 4 && arguments && sendSize == 1044)
+                    else if ((operation == 0x02 || operation == 0x0C || operation == 0x0D || operation == 0x0F) && receiveSize == 4 && arguments && sendSize == 1044)
                     {
                         std::array<uint32_t, 5> descriptor{};
                         std::memcpy(descriptor.data(), arguments, sizeof(descriptor));
@@ -881,6 +881,19 @@ namespace ps2_stubs
                             response[0] = flags == createDirectoryMode
                                 ? createMemoryCardDirectory(port, slot, name)
                                 : openMemoryCardFile(port, slot, name, flags);
+                        }
+                        else if (operation == 0x0D)
+                        {
+                            const auto maxEntries = descriptor[3];
+                            if (maxEntries > UINT32_MAX / kMemoryCardDirectoryEntryBytes)
+                                return false;
+                            const auto bytes = maxEntries * kMemoryCardDirectoryEntryBytes;
+                            auto *table = bytes && descriptor[4]
+                                ? rpcEeRange(rdram, *runtime, descriptor[4], bytes) : nullptr;
+                            if (bytes && !table)
+                                return false;
+                            response[0] = listMemoryCardDirectory(port, slot, name, descriptor[2],
+                                table ? std::span<uint8_t>(table, bytes) : std::span<uint8_t>{});
                         }
                         else if (operation == 0x0F)
                         {

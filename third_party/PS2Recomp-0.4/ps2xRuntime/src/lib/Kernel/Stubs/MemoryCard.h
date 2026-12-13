@@ -17,6 +17,9 @@ namespace ps2_stubs
     int32_t flushMemoryCardFile(int32_t fd);
     void sceMcFlush(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcFormat(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
+    inline constexpr uint32_t kMemoryCardDirectoryEntryBytes = 64;
+    int32_t listMemoryCardDirectory(int32_t port, int32_t slot, const std::string &path,
+                                    uint32_t mode, std::span<uint8_t> table);
     void sceMcGetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     void sceMcGetEntSpace(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime);
     struct MemoryCardInfo

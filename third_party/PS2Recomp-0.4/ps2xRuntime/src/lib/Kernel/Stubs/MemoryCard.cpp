@@ -67,7 +67,7 @@ namespace ps2_stubs
             char EntryName[32]{};
         };
 
-        static_assert(sizeof(SceMcTblGetDir) == 64, "sceMcTblGetDir size mismatch");
+        static_assert(sizeof(SceMcTblGetDir) == kMemoryCardDirectoryEntryBytes, "sceMcTblGetDir size mismatch");
 
         struct McOpenFile
         {
@@ -80,6 +80,8 @@ namespace ps2_stubs
         {
             std::string currentDir = "/";
             bool formatted = true;
+            std::vector<SceMcTblGetDir> directoryEntries;
+            size_t directoryCursor = 0;
         };
 
         std::mutex g_mcStateMutex;
@@ -669,152 +671,158 @@ namespace ps2_stubs
         setReturnS32(ctx, 0);
     }
 
-    void sceMcGetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    int32_t listMemoryCardDirectory(int32_t port, int32_t slot, const std::string &path,
+                                    uint32_t mode, std::span<uint8_t> table)
     {
-        const int32_t port = static_cast<int32_t>(getRegU32(ctx, 4));
-        const int32_t slot = static_cast<int32_t>(getRegU32(ctx, 5));
-        const std::string rawPath = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
-        const int32_t maxEntries = static_cast<int32_t>(readStackU32(rdram, ctx, 16));
-        const uint32_t tableAddr = readStackU32(rdram, ctx, 20);
+        std::lock_guard<std::mutex> lock(g_mcStateMutex);
+        if (!isValidMcPortSlot(port, slot) || mode > 1)
+            return kMcResultNoEntry;
+        auto &state = g_mcPorts[static_cast<size_t>(port)];
+        if (!state.formatted)
+            return kMcResultNoFormat;
 
-        std::vector<SceMcTblGetDir> entries;
-        int32_t result = kMcResultNoEntry;
+        if (mode == 0)
         {
-            std::lock_guard<std::mutex> lock(g_mcStateMutex);
-            if (isValidMcPortSlot(port, slot))
+            state.directoryEntries.clear();
+            state.directoryCursor = 0;
+            const std::string guestQuery =
+                normalizeGuestMcPathLocked(port, path.empty() ? "." : path);
+            const bool hasWildcard =
+                guestQuery.find('*') != std::string::npos || guestQuery.find('?') != std::string::npos;
+
+            const std::filesystem::path queryRel =
+                (guestQuery.size() > 1u) ? std::filesystem::path(guestQuery.substr(1)) : std::filesystem::path{};
+
+            std::filesystem::path parentRel;
+            std::string pattern;
+            if (hasWildcard)
             {
-                McPortState &state = g_mcPorts[static_cast<size_t>(port)];
-                if (!state.formatted)
+                parentRel = queryRel.parent_path();
+                pattern = queryRel.filename().string();
+            }
+            else
+            {
+                const std::filesystem::path queryHostPath = guestMcPathToHostPath(port, guestQuery);
+                std::error_code queryEc;
+                if (std::filesystem::exists(queryHostPath, queryEc) && !queryEc &&
+                    std::filesystem::is_directory(queryHostPath, queryEc))
                 {
-                    result = kMcResultNoFormat;
+                    parentRel = queryRel;
+                    pattern = "*";
                 }
                 else
                 {
-                    ensureMcRootExists(port);
-                    const std::string guestQuery =
-                        normalizeGuestMcPathLocked(port, rawPath.empty() ? "." : rawPath);
-                    const bool hasWildcard =
-                        guestQuery.find('*') != std::string::npos || guestQuery.find('?') != std::string::npos;
-
-                    const std::filesystem::path queryRel =
-                        (guestQuery.size() > 1u) ? std::filesystem::path(guestQuery.substr(1)) : std::filesystem::path{};
-
-                    std::filesystem::path parentRel;
-                    std::string pattern;
-                    if (hasWildcard)
-                    {
-                        parentRel = queryRel.parent_path();
-                        pattern = queryRel.filename().string();
-                    }
-                    else
-                    {
-                        const std::filesystem::path queryHostPath = guestMcPathToHostPath(port, guestQuery);
-                        std::error_code queryEc;
-                        if (std::filesystem::exists(queryHostPath, queryEc) && !queryEc &&
-                            std::filesystem::is_directory(queryHostPath, queryEc))
-                        {
-                            parentRel = queryRel;
-                            pattern = "*";
-                        }
-                        else
-                        {
-                            parentRel = queryRel.parent_path();
-                            pattern = queryRel.filename().string();
-                        }
-                    }
-
-                    if (pattern.empty())
-                    {
-                        pattern = "*";
-                    }
-
-                    std::filesystem::path hostDir = getMcRootPath(port);
-                    if (!parentRel.empty())
-                    {
-                        hostDir /= parentRel;
-                    }
-                    hostDir = hostDir.lexically_normal();
-
-                    std::error_code ec;
-                    if (std::filesystem::exists(hostDir, ec) && !ec &&
-                        std::filesystem::is_directory(hostDir, ec))
-                    {
-                        const std::time_t now = std::time(nullptr);
-                        auto appendSpecial = [&](const std::string &name)
-                        {
-                            if (!wildcardMatch(pattern, name))
-                            {
-                                return;
-                            }
-                            SceMcTblGetDir entry{};
-                            fillMcDirTableEntry(entry, name, true, 0u, now);
-                            entries.push_back(entry);
-                        };
-
-                        appendSpecial(".");
-                        appendSpecial("..");
-
-                        std::vector<std::filesystem::directory_entry> dirEntries;
-                        for (const auto &entry : std::filesystem::directory_iterator(
-                                 hostDir, std::filesystem::directory_options::skip_permission_denied, ec))
-                        {
-                            if (ec)
-                            {
-                                break;
-                            }
-                            dirEntries.push_back(entry);
-                        }
-
-                        std::sort(dirEntries.begin(), dirEntries.end(),
-                                  [](const std::filesystem::directory_entry &lhs,
-                                     const std::filesystem::directory_entry &rhs)
-                                  {
-                                      return toLowerAscii(lhs.path().filename().string()) <
-                                             toLowerAscii(rhs.path().filename().string());
-                                  });
-
-                        for (const auto &entry : dirEntries)
-                        {
-                            const std::string name = entry.path().filename().string();
-                            if (!wildcardMatch(pattern, name))
-                            {
-                                continue;
-                            }
-
-                            std::error_code entryEc;
-                            const bool isDirectory = entry.is_directory(entryEc) && !entryEc;
-                            const uint32_t sizeBytes =
-                                isDirectory ? 0u : static_cast<uint32_t>(entry.file_size(entryEc));
-                            entryEc.clear();
-                            const std::time_t modifiedTime = fileTimeToTimeTMc(entry.last_write_time(entryEc));
-                            SceMcTblGetDir tableEntry{};
-                            fillMcDirTableEntry(tableEntry,
-                                                name,
-                                                isDirectory,
-                                                sizeBytes,
-                                                entryEc ? now : modifiedTime);
-                            entries.push_back(tableEntry);
-                        }
-
-                        const size_t entryCount =
-                            std::min(entries.size(), maxEntries > 0 ? static_cast<size_t>(maxEntries) : 0u);
-                        if (entryCount == 0u || tableAddr == 0u)
-                        {
-                            result = static_cast<int32_t>(entryCount);
-                        }
-                        else if (uint8_t *dst = getMemPtr(rdram, tableAddr))
-                        {
-                            std::memcpy(dst, entries.data(), entryCount * sizeof(SceMcTblGetDir));
-                            result = static_cast<int32_t>(entryCount);
-                        }
-                        else
-                        {
-                            result = kMcResultDeniedPermit;
-                        }
-                    }
+                    parentRel = queryRel.parent_path();
+                    pattern = queryRel.filename().string();
                 }
             }
 
+            if (pattern.empty())
+            {
+                pattern = "*";
+            }
+
+            std::filesystem::path hostDir = getMcRootPath(port);
+            if (!parentRel.empty())
+            {
+                hostDir /= parentRel;
+            }
+            hostDir = hostDir.lexically_normal();
+
+            std::error_code ec;
+            if (std::filesystem::exists(hostDir, ec) && !ec &&
+                std::filesystem::is_directory(hostDir, ec))
+            {
+                const std::time_t now = std::time(nullptr);
+                auto appendSpecial = [&](const std::string &name)
+                {
+                    if (!wildcardMatch(pattern, name))
+                    {
+                        return;
+                    }
+                    SceMcTblGetDir entry{};
+                    fillMcDirTableEntry(entry, name, true, 0u, now);
+                    state.directoryEntries.push_back(entry);
+                };
+
+                appendSpecial(".");
+                appendSpecial("..");
+
+                std::vector<std::filesystem::directory_entry> dirEntries;
+                for (const auto &entry : std::filesystem::directory_iterator(
+                         hostDir, std::filesystem::directory_options::skip_permission_denied, ec))
+                {
+                    if (ec)
+                    {
+                        break;
+                    }
+                    dirEntries.push_back(entry);
+                }
+
+                std::sort(dirEntries.begin(), dirEntries.end(),
+                          [](const std::filesystem::directory_entry &lhs,
+                             const std::filesystem::directory_entry &rhs)
+                          {
+                              return toLowerAscii(lhs.path().filename().string()) <
+                                     toLowerAscii(rhs.path().filename().string());
+                          });
+
+                for (const auto &entry : dirEntries)
+                {
+                    const std::string name = entry.path().filename().string();
+                    if (!wildcardMatch(pattern, name))
+                    {
+                        continue;
+                    }
+
+                    std::error_code entryEc;
+                    const bool isDirectory = entry.is_directory(entryEc) && !entryEc;
+                    const auto size = isDirectory ? 0u : entry.file_size(entryEc);
+                    if (entryEc)
+                        continue;
+                    const auto sizeBytes = static_cast<uint32_t>(std::min<uintmax_t>(size, UINT32_MAX));
+                    entryEc.clear();
+                    const std::time_t modifiedTime = fileTimeToTimeTMc(entry.last_write_time(entryEc));
+                    SceMcTblGetDir tableEntry{};
+                    fillMcDirTableEntry(tableEntry,
+                                        name,
+                                        isDirectory,
+                                        sizeBytes,
+                                        entryEc ? now : modifiedTime);
+                    state.directoryEntries.push_back(tableEntry);
+                }
+            }
+        }
+
+        const auto count = std::min(state.directoryEntries.size() - state.directoryCursor,
+                                    table.size() / sizeof(SceMcTblGetDir));
+        if (count)
+        {
+            std::memcpy(table.data(), state.directoryEntries.data() + state.directoryCursor,
+                        count * sizeof(SceMcTblGetDir));
+            state.directoryCursor += count;
+        }
+        return static_cast<int32_t>(count);
+    }
+
+    void sceMcGetDir(uint8_t *rdram, R5900Context *ctx, PS2Runtime *runtime)
+    {
+        const auto port = static_cast<int32_t>(getRegU32(ctx, 4));
+        const auto slot = static_cast<int32_t>(getRegU32(ctx, 5));
+        const auto path = readPs2CStringBounded(rdram, getRegU32(ctx, 6), kMcMaxPathLen);
+        const auto mode = getRegU32(ctx, 7);
+        const auto maxEntries = static_cast<int32_t>(readStackU32(rdram, ctx, 16));
+        const auto tableAddr = readStackU32(rdram, ctx, 20);
+        const size_t bytes = maxEntries > 0 ? static_cast<size_t>(maxEntries) * sizeof(SceMcTblGetDir) : 0;
+        const auto physicalAddress = tableAddr & 0x1FFFFFFFu;
+        const auto capacity = runtime->memory().rdramSize();
+        auto *dst = bytes && physicalAddress && physicalAddress <= capacity && bytes <= capacity - physicalAddress
+            ? rdram + physicalAddress : nullptr;
+        const auto result = bytes && !dst ? kMcResultDeniedPermit
+            : listMemoryCardDirectory(port, slot, path, mode,
+                dst ? std::span<uint8_t>(dst, bytes) : std::span<uint8_t>{});
+        {
+            std::lock_guard<std::mutex> lock(g_mcStateMutex);
             setMcCommandResultLocked(kMcCmdGetDir, result);
         }
         setReturnS32(ctx, 0);

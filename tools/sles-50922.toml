@@ -7,6 +7,16 @@ patch_cop0 = false
 patch_cache = false
 
 additional_function_starts = [
+    # PAL LOAD GAME targets and MCSERV read completion callback.
+    0x3CCAD0, 0x3A12B0, 0x3A13E0,
+    # Indirect gameplay callbacks reached after LOAD COMPLETED and Continue.
+    0x1F9CA0, 0x1FA318, 0x1FA340,
+    # Complete the missing callable entries of the same PAL gameplay table at 0x49A840.
+    0x20E678, 0x1F9C30, 0x1F9C98, 0x1F9E80, 0x1F9FF0, 0x20E670,
+    0x20E668, 0x1FA160, 0x1FA2D0, 0x1FA348, 0x1FA3E8, 0x1FA528,
+    # PAL New Game callbacks from the traced object table at 0x4993E8.
+    0x20E380, 0x207870, 0x207A30, 0x2081D8, 0x208200, 0x20E378,
+    0x20E370, 0x208228, 0x208A60, 0x208868,
     # Indirect calls reached after VU1 MSCNT in the PAL menu probe.
     0x208AA0, 0x3A0D78,
     # SIF0 DMA callback, SET_SREG, CHANGE_SADDR and RPC_END.

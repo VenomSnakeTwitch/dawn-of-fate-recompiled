@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](milestone-3-progress.md)
 
-**12.12.2026 · Rund 33 % abgeschlossen**
+**13.12.2026 · Rund 37 % abgeschlossen**
 
 Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922.
 
@@ -32,4 +32,10 @@ Die native VIF1-Laufzeit verarbeitet jetzt V2-32 und MSCNT. Der Lauf über 3,5 M
 
 Der PAL-Trace erreichte einen bislang fehlenden MCSERV-Öffnungsaufruf. Die native Laufzeit leitet Ordneranlage, Öffnen, Lesen, Schreiben, Schließen und Löschen an das Windows-Speicherbackend weiter. Tests auf Paketebene decken den vollständigen Dateizyklus mit Testdaten ab. Speichern und Laden aus dem Originalmenü werden mit getrennten PAL-Profilen geprüft.
 
-Das PAL-Originalmenü hat einen Spielstand mit 6.672 Byte und vier Begleitdateien in einem isolierten Windows-Profil gespeichert. Die native Laufzeit bestätigte die Schreiblänge und das Schließen der Datei. Ein neuer Prozess prüft LOAD GAME mit einer Kopie des Spielstands. Der Missionseinstieg bleibt offen.
+Das PAL-Originalmenü hat einen Spielstand mit 6.672 Byte und vier Begleitdateien in einem isolierten Windows-Profil gespeichert. Die native Laufzeit bestätigte die Schreiblänge und das Schließen der Datei. Zu diesem Zeitpunkt standen das Laden in einem separaten Prozess und der Missionseinstieg noch aus.
+
+## PAL-Spielstand unter Windows speichern und laden (13.12.2026)
+
+In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Der Übergang ins Hauptmenü, die Trainingsmission und die Steuerung im Spiel sind noch nicht bestätigt. Hörbare Windows-Audioausgabe ist weiterhin nicht bestätigt.
+
+Der Regressionstest für die native Verzeichnisabfrage prüft Namen, Größen, Wildcard-Filter und die Fortsetzung über mehrere Ergebnisseiten. Windows-Build und Datei-I/O-Regression sind bestanden. Das belegt keine Spielbarkeit. Das Vorab-ZIP bleibt der frühere Diagnosebuild.

@@ -711,11 +711,36 @@ int main(int argc, char** argv) {
     assert(mcRpc(0x05, readPacket) == 0);
     assert(closeSave(loadFd) == 0);
     assert(closeSave(loadFd) == -4);
+    // MCSERV returns 64-byte entries to EE RAM and paginates without repeating entries.
+    constexpr auto tableAddress = mcInfoAddress;
+    const auto listSave = [&](uint32_t mode, const std::string &pattern) {
+        std::array<std::uint32_t, 261> payload{0, 0, mode, 1, tableAddress};
+        std::memcpy(payload.data() + 5, pattern.c_str(), pattern.size() + 1);
+        return mcRpc(0x0D, payload);
+    };
+    std::memset(ram + tableAddress, 0xA5, 65);
+    const auto listed = listSave(0, saveDir + "/*.dat");
+    assert(listed == 1);
+    assert(runtime.memory().read32(tableAddress + 16) == saveBytes.size());
+    assert(std::memcmp(ram + tableAddress + 32, "slot.dat", 9) == 0);
+    assert(ram[tableAddress + 64] == 0xA5);
+    const auto nextPage = listSave(1, "");
+    assert(nextPage == 0);
+    const auto firstEntry = listSave(0, saveDir + "/*");
+    assert(firstEntry == 1 && std::memcmp(ram + tableAddress + 32, ".", 2) == 0);
+    const auto secondEntry = listSave(1, "");
+    assert(secondEntry == 1 && std::memcmp(ram + tableAddress + 32, "..", 3) == 0);
+    const auto thirdEntry = listSave(1, "");
+    assert(thirdEntry == 1 && std::memcmp(ram + tableAddress + 32, "slot.dat", 9) == 0);
+    const auto endOfList = listSave(1, "");
+    assert(endOfList == 0);
+    const auto noMatch = listSave(0, saveDir + "/*.missing");
+    assert(noMatch == 0);
     assert(mcPathRpc(0x0F, saveDir) == -6);
     assert(mcPathRpc(0x0F, saveName) == 0);
     assert(mcPathRpc(0x0F, saveDir) == 0);
     assert(openSave(PS2_FIO_O_RDONLY) == -4);
-    std::cout << "Native save backend: create, close, reopen, read and delete passed.\n";
+    std::cout << "Native save backend: create, close, reopen, read, directory listing and delete passed.\n";
     SET_GPR_U32(&ctx, 2, 1); // ResetEE's number remains in the result register.
     SET_GPR_U32(&ctx, 3, 0x7C);
     SET_GPR_U32(&ctx, 4, 4);
