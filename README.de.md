@@ -29,11 +29,11 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 
 ## Entwicklungsstand
 
-**Meilenstein 3 läuft und ist zu rund 37 % abgeschlossen. Eine spielbare Version ist in Entwicklung.**
+**Meilenstein 3 läuft und ist zu rund 38 % abgeschlossen. Eine spielbare Version ist in Entwicklung.**
 
 - Der native PAL-Build zeigt die Intros, den Titelbildschirm und das Originalmenü **SELECT GAME** mit **NEW GAME** und **LOAD GAME**.
 - Nach der Trennung des Audio-DMA-Puffers vom Spielspeicher trat der VIF1-Stillstand im Test über zwei Millionen Dispatches nicht mehr auf. 2.584 PCM-Blöcke enthielten ein Signal. Die hörbare Windows-Ausgabe steht noch zur Prüfung aus.
-- In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Der Übergang ins Hauptmenü, die Trainingsmission und die Steuerung im Spiel sind noch nicht bestätigt.
+- In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Im nächsten Menü erscheint jetzt **TRAINING**. Eine spielbare Trainingsszene und die Steuerung im Spiel sind noch nicht bestätigt.
 
 [Meilenstein-Stand und Screenshots](docs/meilenstein-3-fortschritt.md). Die Bilder stammen aus längeren lokalen Diagnoseläufen.
 

@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](milestone-3-progress.md)
 
-**13.12.2026 · Rund 37 % abgeschlossen**
+**13.12.2026 · Rund 38 % abgeschlossen**
 
 Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922.
 
@@ -36,6 +36,6 @@ Das PAL-Originalmenü hat einen Spielstand mit 6.672 Byte und vier Begleitdateie
 
 ## PAL-Spielstand unter Windows speichern und laden (13.12.2026)
 
-In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Der Übergang ins Hauptmenü, die Trainingsmission und die Steuerung im Spiel sind noch nicht bestätigt. Hörbare Windows-Audioausgabe ist weiterhin nicht bestätigt.
+In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Im nächsten Menü erscheint jetzt **TRAINING**. Eine spielbare Trainingsszene und die Steuerung im Spiel sind noch nicht bestätigt. Hörbare Windows-Audioausgabe ist weiterhin nicht bestätigt.
 
 Der Regressionstest für die native Verzeichnisabfrage prüft Namen, Größen, Wildcard-Filter und die Fortsetzung über mehrere Ergebnisseiten. Windows-Build und Datei-I/O-Regression sind bestanden. Das belegt keine Spielbarkeit. Das Vorab-ZIP bleibt der frühere Diagnosebuild.

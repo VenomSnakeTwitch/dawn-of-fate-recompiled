@@ -17,6 +17,8 @@ additional_function_starts = [
     # PAL New Game callbacks from the traced object table at 0x4993E8.
     0x20E380, 0x207870, 0x207A30, 0x2081D8, 0x208200, 0x20E378,
     0x20E370, 0x208228, 0x208A60, 0x208868,
+    # PAL callbacks observed during slot creation and the transition to MAIN MENU.
+    0x3A1160, 0x1FA5D8, 0x1FA8A8,
     # Indirect calls reached after VU1 MSCNT in the PAL menu probe.
     0x208AA0, 0x3A0D78,
     # SIF0 DMA callback, SET_SREG, CHANGE_SADDR and RPC_END.
