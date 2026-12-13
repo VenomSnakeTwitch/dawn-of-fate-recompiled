@@ -38,4 +38,4 @@ The original PAL menu wrote a 6,672-byte save and four companion files in an iso
 
 In isolated Windows tests, **LOAD GAME** read the full 6,672-byte PAL save and showed **LOAD COMPLETED**. Continuing opened the original load-slot menu. **NEW GAME** then saved **T1** in the first empty slot and showed **SAVE COMPLETED**. The next menu now displays **TRAINING**. Entering a playable training scene and in-game controls remain unverified. Audible Windows playback is still unverified.
 
-The native directory-listing regression checks names, sizes, wildcard filtering and continuation across multiple result pages. The Windows build and file-I/O regression passed. These checks do not establish that the game is playable. The pre-release ZIP remains the earlier diagnostic build.
+The native directory-listing regression checks names, sizes, wildcard filtering and continuation across multiple result pages. The Windows build and file-I/O regression passed. These checks do not establish that the game is playable. The [Windows x64 diagnostic pre-release (test build 6)](../../releases/tag/v0.0.1-test.6) includes this menu checkpoint.

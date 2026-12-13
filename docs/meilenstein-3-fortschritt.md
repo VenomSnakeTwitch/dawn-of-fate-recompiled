@@ -38,4 +38,4 @@ Das PAL-Originalmenü hat einen Spielstand mit 6.672 Byte und vier Begleitdateie
 
 In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Im nächsten Menü erscheint jetzt **TRAINING**. Eine spielbare Trainingsszene und die Steuerung im Spiel sind noch nicht bestätigt. Hörbare Windows-Audioausgabe ist weiterhin nicht bestätigt.
 
-Der Regressionstest für die native Verzeichnisabfrage prüft Namen, Größen, Wildcard-Filter und die Fortsetzung über mehrere Ergebnisseiten. Windows-Build und Datei-I/O-Regression sind bestanden. Das belegt keine Spielbarkeit. Das Vorab-ZIP bleibt der frühere Diagnosebuild.
+Der Regressionstest für die native Verzeichnisabfrage prüft Namen, Größen, Wildcard-Filter und die Fortsetzung über mehrere Ergebnisseiten. Windows-Build und Datei-I/O-Regression sind bestanden. Das belegt keine Spielbarkeit. Der [Windows-x64-Diagnosebuild (Testbuild 6)](../../releases/tag/v0.0.1-test.6) enthält diesen Menüstand.
