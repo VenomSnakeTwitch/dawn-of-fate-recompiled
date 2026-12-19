@@ -39,7 +39,14 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 
 ## Windows-Testbuild
 
-Die [Windows-x64-Vorabversion](https://github.com/VenomSnakeTwitch/dawn-of-fate-recompiled/releases/tag/v0.0.1-test.6) benötigt deine eigene PS2-**PAL**-Ausgabe mit der Kennung **SLES-50922**. NTSC und andere Kennungen sind mit diesem Build nicht kompatibel. Extrahiere die Disc nach der Anleitung unten.
+Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.7) dient lokalen Diagnosetests. Verwende für deine eigene PAL-Disc die Anleitung zur Extraktion weiter unten.
+
+| PS2-Ausgabe | Disc-Kennung | Kompatibilität |
+| --- | --- | --- |
+| Europa (PAL) | `SLES-50922` | Voraussetzung für Testbuild 7. Eine spielbare Version ist in Entwicklung. |
+| USA (NTSC-U) | `SLUS-20391` | Von einem RecompLauncher-Nutzer gewünscht. Disc-Revision 1.02 identifiziert. Unterstützung für Installation und nativen Start steht aus. |
+
+**RecompLauncher-Eintrag:** Technische Vorschau für Windows x64. Erforderliche Disc ist PAL `SLES-50922`. Unterstützung für USA `SLUS-20391` steht aus.
 
 ## Mithelfen
 

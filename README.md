@@ -40,7 +40,14 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 
 ## Windows test build
 
-The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.6) requires your own PlayStation 2 **PAL** copy of Terminator: Dawn of Fate, serial **SLES-50922**. NTSC and other serials are unsupported. Extract the disc using the instructions below before running the test build.
+The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.7) is for local testing. Use the extraction instructions below with your own PAL disc.
+
+| PS2 edition | Disc serial | Compatibility |
+| --- | --- | --- |
+| Europe (PAL) | `SLES-50922` | Required by Test Build 7. A playable release is still in development. |
+| USA (NTSC-U) | `SLUS-20391` | Requested by a RecompLauncher user. Disc revision 1.02 identified. Installation and native execution support are pending. |
+
+**RecompLauncher listing:** Windows x64 technical preview. Disc requirement: PAL `SLES-50922`. USA `SLUS-20391` support is pending.
 
 ## How to help
 
