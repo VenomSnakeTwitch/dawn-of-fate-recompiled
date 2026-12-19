@@ -144,9 +144,29 @@ def elf_report(path):
     return dict(type=kind, machine=machine, entry=entry, flags=flags, segments=segments, sections=sections, symbols=symbols)
 
 
+def disc_boot(stream, files):
+    paths = {item["path"].casefold(): item for item in files}
+    cnf_entry = paths.get("system.cnf")
+    if cnf_entry is None or cnf_entry["bytes"] > 65536:
+        raise ValueError("Missing or oversized SYSTEM.CNF")
+    cnf = read_at(stream, cnf_entry["lba"] * SECTOR, cnf_entry["bytes"]).decode("ascii")
+    fields = {}
+    for line in cnf.splitlines():
+        key, separator, value = line.partition("=")
+        if separator:
+            fields[key.strip().upper()] = value.strip()
+    boot = re.fullmatch(r"cdrom0:\\([A-Za-z0-9_]+[.][A-Za-z0-9]+);1",
+                        fields.get("BOOT2", ""), re.IGNORECASE)
+    if boot is None or boot[1].casefold() not in paths:
+        raise ValueError("SYSTEM.CNF does not point to an existing root boot file")
+    return boot[1].upper(), fields, cnf
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("iso", type=Path)
+    parser.add_argument("--identify-only", action="store_true",
+                        help="report the boot file and disc edition without extracting")
     args = parser.parse_args()
     project = Path(__file__).resolve().parents[1]
     root = project / "extracted"
@@ -154,13 +174,16 @@ def main():
     before = args.iso.stat()
     with args.iso.open("rb") as stream:
         volume, files = inventory(stream, before.st_size)
-        paths = {item["path"] for item in files}
-        if not {"SYSTEM.CNF", "SLES_509.22"} <= paths:
-            raise ValueError("Expected SYSTEM.CNF and SLES_509.22 on this disc")
-        cnf_entry = next(item for item in files if item["path"] == "SYSTEM.CNF")
-        cnf = read_at(stream, cnf_entry["lba"] * SECTOR, cnf_entry["bytes"]).decode("ascii")
-        if not re.search(r"(?im)^BOOT2\s*=\s*cdrom0:\\SLES_509\.22;1\s*$", cnf):
-            raise ValueError(f"Unexpected boot file: {cnf}")
+        executable, fields, cnf = disc_boot(stream, files)
+        edition = {"SLES_509.22": "PAL SLES-50922", "SLUS_203.91": "NTSC-U SLUS-20391"}.get(
+            executable, "Unknown edition")
+        if args.identify_only:
+            print(json.dumps(dict(edition=edition, executable=executable, volume=volume,
+                                  revision=fields.get("VER"), video_mode=fields.get("VMODE"),
+                                  pal_build_input=executable == "SLES_509.22"), indent=2))
+            return
+        if executable != "SLES_509.22" or not any(item["path"] == executable for item in files):
+            parser.error(f"{edition}: extraction for the current build requires PAL SLES-50922")
         for item in files:
             extract(stream, root, item)
         stream.seek(0)

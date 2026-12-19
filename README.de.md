@@ -46,6 +46,8 @@ Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.7) dient lokalen D
 | Europa (PAL) | `SLES-50922` | Voraussetzung für Testbuild 7. Eine spielbare Version ist in Entwicklung. |
 | USA (NTSC-U) | `SLUS-20391` | Von einem RecompLauncher-Nutzer gewünscht. Disc-Revision 1.02 identifiziert. Unterstützung für Installation und nativen Start steht aus. |
 
+Die Disc-Ausgabe kannst du mit `python tools/inspect_disc.py --identify-only <Pfad-zur-ISO>` prüfen. Dabei werden keine Spieldateien extrahiert. Entpacke eine ZIP-Datei bei Bedarf zuerst lokal.
+
 **RecompLauncher-Eintrag:** Technische Vorschau für Windows x64. Erforderliche Disc ist PAL `SLES-50922`. Unterstützung für USA `SLUS-20391` steht aus.
 
 ## Mithelfen

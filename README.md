@@ -47,6 +47,8 @@ The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.7) is fo
 | Europe (PAL) | `SLES-50922` | Required by Test Build 7. A playable release is still in development. |
 | USA (NTSC-U) | `SLUS-20391` | Requested by a RecompLauncher user. Disc revision 1.02 identified. Installation and native execution support are pending. |
 
+To identify your edition without extracting any game files, run `python tools/inspect_disc.py --identify-only <path-to-iso>`. If your ISO is in a ZIP archive, unpack it locally first.
+
 **RecompLauncher listing:** Windows x64 technical preview. Disc requirement: PAL `SLES-50922`. USA `SLUS-20391` support is pending.
 
 ## How to help
