@@ -2,9 +2,25 @@
 
 **Deutsch** · [English](milestone-3-progress.md)
 
-**13.12.2026 · Rund 38 % abgeschlossen**
+**22.12.2026 · Geschätzt 48,5 % abgeschlossen**
 
-Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922.
+Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922. Ältere Einträge dokumentieren den jeweiligen historischen Stand.
+
+## 22. Dezember 2026 – die Trainingsszene wird dargestellt
+
+![Hauptmenü mit ausgewähltem Training](screenshots/2026-12-22-main-menu.png)
+
+![Basic-Combat-Training-Ladebildschirm](screenshots/2026-12-22-bct-loading.png)
+
+| Figur und Raum bei 6.450.000 Dispatches | Späteres Bild bei 8.550.000 Dispatches |
+| --- | --- |
+| ![Frühe Trainingsszene](screenshots/2026-12-22-training-character.png) | ![Spätere Trainingsszene](screenshots/2026-12-22-training-later.png) |
+
+Der lokale Diagnoselauf erreichte Basic Combat Training bei 3,2 Millionen Dispatches. Nach dem Ladevorgang wurden eine erkennbare Spielfigur und Teile des Raums dargestellt. Erhebliche Fehler bei Geometrie, Texturen, Farben und HUD bleiben bestehen. Der Lauf endete bei 8.567.788 Dispatches aufgrund eines fehlenden Funktionseinstiegs; ein gezielter Fix wird getestet. Die Figurensteuerung und stabile Spielbarkeit sind noch nicht nachgewiesen. Alle Bilder sind unveränderte native Framebuffer-Aufnahmen und stammen nicht aus dem aktuell veröffentlichten Testbuild.
+
+Der Hash des ursprünglichen Spielstands blieb unverändert. Die Laufzeit übertrug in diesem Lauf 3.807 PCM-Blöcke; eine hörbare Ausgabe ist noch nicht bestätigt. Gezielte VU0-Clipping-Prüfungen bestanden zu 14/14. Der Prozentwert ist eine technische Schätzung, keine vollständige Abnahmecheckliste.
+
+## Ältere Prüfpunkte (13. Dezember 2026)
 
 | Atari-Intro | Paradigm-Intro |
 | --- | --- |
@@ -39,3 +55,4 @@ Das PAL-Originalmenü hat einen Spielstand mit 6.672 Byte und vier Begleitdateie
 In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Im nächsten Menü erscheint jetzt **TRAINING**. Eine spielbare Trainingsszene und die Steuerung im Spiel sind noch nicht bestätigt. Hörbare Windows-Audioausgabe ist weiterhin nicht bestätigt.
 
 Der Regressionstest für die native Verzeichnisabfrage prüft Namen, Größen, Wildcard-Filter und die Fortsetzung über mehrere Ergebnisseiten. Windows-Build und Datei-I/O-Regression sind bestanden. Das belegt keine Spielbarkeit. Der [Windows-x64-Diagnosebuild (Testbuild 6)](../../releases/tag/v0.0.1-test.6) enthält diesen Menüstand.
+

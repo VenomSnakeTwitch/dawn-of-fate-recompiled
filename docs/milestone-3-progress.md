@@ -2,9 +2,25 @@
 
 [Deutsch](meilenstein-3-fortschritt.md) · **English**
 
-**2026-12-13 · About 38% complete**
+**2026-12-22 · Estimated 48.5% complete**
 
-These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs.
+These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs. Earlier entries below preserve their historical state.
+
+## December 22, 2026 — the training scene renders
+
+![Main menu with Training selected](screenshots/2026-12-22-main-menu.png)
+
+![Basic Combat Training loading screen](screenshots/2026-12-22-bct-loading.png)
+
+| Character and room at 6,450,000 dispatches | Later frame at 8,550,000 dispatches |
+| --- | --- |
+| ![Early training scene](screenshots/2026-12-22-training-character.png) | ![Later training scene](screenshots/2026-12-22-training-later.png) |
+
+The local diagnostic run entered Basic Combat Training at 3.2 million dispatches. A recognizable player model and parts of the room appeared after the loading transition. Severe geometry, texture, color and HUD defects remain. The run stopped at 8,567,788 dispatches due to an unregistered guest function entry; a targeted fix is under test. Character control and stable playability are not established. All images are unaltered native framebuffer captures, not part of the current public test build.
+
+The original save hash was unchanged. The runtime transferred 3,807 PCM blocks in this run; audible output remains unverified. Targeted VU0 clipping checks passed 14/14. The percentage is an engineering estimate rather than a checklist tally.
+
+## Earlier checkpoints (December 13, 2026)
 
 | Atari intro | Paradigm intro |
 | --- | --- |
@@ -39,3 +55,4 @@ The original PAL menu wrote a 6,672-byte save and four companion files in an iso
 In isolated Windows tests, **LOAD GAME** read the full 6,672-byte PAL save and showed **LOAD COMPLETED**. Continuing opened the original load-slot menu. **NEW GAME** then saved **T1** in the first empty slot and showed **SAVE COMPLETED**. The next menu now displays **TRAINING**. Entering a playable training scene and in-game controls remain unverified. Audible Windows playback is still unverified.
 
 The native directory-listing regression checks names, sizes, wildcard filtering and continuation across multiple result pages. The Windows build and file-I/O regression passed. These checks do not establish that the game is playable. The [Windows x64 diagnostic pre-release (test build 6)](../../releases/tag/v0.0.1-test.6) includes this menu checkpoint.
+
