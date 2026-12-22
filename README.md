@@ -29,14 +29,28 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 
 ## Development status
 
-**Milestone 3 is in progress (around 38%). A playable release is still in development.**
+**Milestone 3 is in progress — estimated 48.5% (December 22, 2026).** This is an engineering estimate, not a measured percentage of playable missions. **There is no playable release yet.**
 
-- The native PAL build reaches visible publisher and developer intros, the title screen, and the original **SELECT GAME** menu with **NEW GAME** and **LOAD GAME**.
-- Separating the audio DMA buffer from game-managed memory resolved the previously observed VIF1 stall in a two-million-dispatch run. The PAL audio probe measured 2,584 blocks with nonzero PCM samples. Audible Windows playback still needs verification.
-- In isolated Windows tests, **LOAD GAME** read the full 6,672-byte PAL save and showed **LOAD COMPLETED**. Continuing opened the original load-slot menu. **NEW GAME** then saved **T1** in the first empty slot and showed **SAVE COMPLETED**. The next menu now displays **TRAINING**. Entering a playable training scene and in-game controls remain unverified.
+- The native PAL build reaches the publisher and developer intros, title screen, original **SELECT GAME** menu and the main menu. The **TRAINING** option can now launch Basic Combat Training.
+- Isolated Windows tests verified that the original menu reads a full 6,672-byte PAL save, displays **LOAD COMPLETED** and creates a new save with **SAVE COMPLETED**. The original source save remained unchanged.
+- **New visual milestone:** the native diagnostic build now renders a recognizable player character and parts of the training environment. Previously the training room remained black or stopped at the loading screen.
+- Corrected VU0 vector masks, local memory behavior and clipping operations. Targeted clipping regression checks now pass 14/14 cases (previously 1/14).
+- The latest completed local diagnostic run reached 8,567,788 dispatches before stopping at an unregistered guest function entry. The entry was identified in the original executable and a targeted fix is being tested in a separate build.
+- The environment geometry, textures, colors and HUD are still severely corrupted. Correct character movement, stable gameplay, mission completion, audible Windows audio and performance are not yet verified.
 
-[View the milestone screenshots](docs/milestone-3-progress.md). They come from longer local diagnostic runs.
+### Latest native screenshots (technical work in progress)
 
+These are unaltered framebuffer captures from a local native Windows x64 PAL diagnostic run, not emulator screenshots or promotional renders. They show development progress, **not the currently downloadable Test Build 7**.
+
+| Main menu — Training selected | Basic Combat Training loading |
+| --- | --- |
+| ![Native main menu with Training selected](docs/screenshots/2026-12-22-main-menu.png) | ![Native Basic Combat Training loading screen](docs/screenshots/2026-12-22-bct-loading.png) |
+
+| First recognizable player character | Later training frame — rendering bugs still visible |
+| --- | --- |
+| ![First recognizable training character and distorted room](docs/screenshots/2026-12-22-training-character.png) | ![Later native training character with incomplete geometry and HUD](docs/screenshots/2026-12-22-training-later.png) |
+
+[View the complete milestone history and screenshots](docs/milestone-3-progress.md).
 
 ## Windows test build
 
@@ -90,3 +104,4 @@ Open the [English launcher preview](resources/launcher/launcher.html?lang=en) or
 ## AI-assisted development
 
 This project uses AI tools, including OpenAI Codex, to assist with code, reverse-engineering analysis, testing and documentation. Please review proposed changes and include reproducible test results with contributions.
+

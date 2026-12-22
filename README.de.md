@@ -29,13 +29,28 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 
 ## Entwicklungsstand
 
-**Meilenstein 3 läuft und ist zu rund 38 % abgeschlossen. Eine spielbare Version ist in Entwicklung.**
+**Meilenstein 3 läuft: geschätzt 48,5 % (22. Dezember 2026).** Der Wert ist eine technische Schätzung, kein gemessener Anteil spielbarer Missionen. **Eine spielbare Veröffentlichung ist noch nicht verfügbar.**
 
-- Der native PAL-Build zeigt die Intros, den Titelbildschirm und das Originalmenü **SELECT GAME** mit **NEW GAME** und **LOAD GAME**.
-- Nach der Trennung des Audio-DMA-Puffers vom Spielspeicher trat der VIF1-Stillstand im Test über zwei Millionen Dispatches nicht mehr auf. 2.584 PCM-Blöcke enthielten ein Signal. Die hörbare Windows-Ausgabe steht noch zur Prüfung aus.
-- In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-Speicherdatei gelesen und **LOAD COMPLETED** angezeigt. Danach erschien das originale Ladeplatzmenü. Über **NEW GAME** wurde anschließend **T1** im ersten leeren Platz gespeichert; das Spiel zeigte **SAVE COMPLETED**. Im nächsten Menü erscheint jetzt **TRAINING**. Eine spielbare Trainingsszene und die Steuerung im Spiel sind noch nicht bestätigt.
+- Der native PAL-Build erreicht die Publisher- und Entwickler-Intros, den Titelbildschirm, die originale Spielauswahl **SELECT GAME** und das Hauptmenü. Über **TRAINING** lässt sich inzwischen Basic Combat Training starten.
+- Isolierte Windows-Tests bestätigten, dass das Originalmenü einen vollständigen 6.672-Byte-PAL-Spielstand liest, **LOAD COMPLETED** anzeigt und einen neuen Spielstand mit **SAVE COMPLETED** erstellt. Der ursprüngliche Spielstand blieb unverändert.
+- **Neuer visueller Meilenstein:** Der native Diagnosebuild stellt erstmals eine erkennbare Spielfigur und Teile der Trainingsumgebung dar. Zuvor blieb der Trainingsraum schwarz oder der Ablauf endete beim Ladebildschirm.
+- Fehler bei VU0-Vektormasken, lokalem Speicher und Clipping wurden korrigiert. Die gezielten Clipping-Regressionstests bestehen jetzt 14/14 Prüfungen (zuvor 1/14).
+- Der zuletzt vollständig ausgewertete lokale Diagnoselauf erreichte 8.567.788 Dispatches und stoppte an einem fehlenden Funktionseinstieg. Dieser wurde im Originalprogramm identifiziert; ein gezielter Fix wird in einem separaten Build getestet.
+- Die Raumgeometrie, Texturen, Farben und das HUD sind noch stark fehlerhaft. Korrekte Figurenbewegung, stabile Spielbarkeit, Missionsabschluss, hörbare Windows-Audioausgabe und Performance sind noch nicht bestätigt.
 
-[Meilenstein-Stand und Screenshots](docs/meilenstein-3-fortschritt.md). Die Bilder stammen aus längeren lokalen Diagnoseläufen.
+### Aktuelle native Screenshots (technischer Entwicklungsstand)
+
+Die Bilder sind unveränderte Framebuffer-Aufnahmen aus einem lokalen nativen Windows-x64-PAL-Diagnoselauf, keine Emulator-Screenshots oder Präsentationsrenderings. Sie dokumentieren den Entwicklungsfortschritt und **nicht den aktuell angebotenen Testbuild 7**.
+
+| Hauptmenü – Training ausgewählt | Basic Combat Training – Ladebildschirm |
+| --- | --- |
+| ![Natives Hauptmenü mit ausgewähltem Training](docs/screenshots/2026-12-22-main-menu.png) | ![Nativer Basic-Combat-Training-Ladebildschirm](docs/screenshots/2026-12-22-bct-loading.png) |
+
+| Erste erkennbare Spielfigur | Späteres Trainingsbild – Grafikfehler weiterhin sichtbar |
+| --- | --- |
+| ![Erste erkennbare Trainingsfigur und verzerrter Raum](docs/screenshots/2026-12-22-training-character.png) | ![Spätere native Trainingsfigur mit fehlerhafter Geometrie und HUD](docs/screenshots/2026-12-22-training-later.png) |
+
+[Vollständigen Meilensteinverlauf und Screenshots ansehen](docs/meilenstein-3-fortschritt.md).
 
 ## Windows-Testbuild
 
@@ -87,3 +102,4 @@ Für eine Live-Diagnose setze `DAWN_PROBE_PAD_FILE` auf eine lokale Textdatei mi
 ## KI-gestützte Entwicklung
 
 Das Projekt nutzt KI-Werkzeuge wie OpenAI Codex für Code, Reverse Engineering, Tests und Dokumentation. Bitte prüfe vorgeschlagene Änderungen und lege deinen Beiträgen reproduzierbare Testergebnisse bei.
+
