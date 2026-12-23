@@ -29,41 +29,43 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 
 ## Entwicklungsstand
 
-**Meilenstein 3 läuft: geschätzt 48,5 % (22. Dezember 2026).** Der Wert ist eine technische Schätzung, kein gemessener Anteil spielbarer Missionen. **Eine spielbare Veröffentlichung ist noch nicht verfügbar.**
+**Meilenstein 3 läuft: geschätzt 63,5 % (24. Dezember 2026).** Der Wert ist eine technische Schätzung, kein gemessener Anteil spielbarer Missionen. **Eine spielbare Veröffentlichung ist noch nicht verfügbar.**
 
-- Der native PAL-Build erreicht die Publisher- und Entwickler-Intros, den Titelbildschirm, die originale Spielauswahl **SELECT GAME** und das Hauptmenü. Über **TRAINING** lässt sich inzwischen Basic Combat Training starten.
+- Der native PAL-Build erreicht die Publisher- und Entwickler-Intros, den Titelbildschirm, die originale Spielauswahl **SELECT GAME** und das Hauptmenü. Über **TRAINING** lässt sich Basic Combat Training starten.
 - Isolierte Windows-Tests bestätigten, dass das Originalmenü einen vollständigen 6.672-Byte-PAL-Spielstand liest, **LOAD COMPLETED** anzeigt und einen neuen Spielstand mit **SAVE COMPLETED** erstellt. Der ursprüngliche Spielstand blieb unverändert.
-- **Neuer visueller Meilenstein:** Der native Diagnosebuild stellt erstmals eine erkennbare Spielfigur und Teile der Trainingsumgebung dar. Zuvor blieb der Trainingsraum schwarz oder der Ablauf endete beim Ladebildschirm.
-- Fehler bei VU0-Vektormasken, lokalem Speicher und Clipping wurden korrigiert. Die gezielten Clipping-Regressionstests bestehen jetzt 14/14 Prüfungen (zuvor 1/14).
-- Der zuletzt vollständig ausgewertete lokale Diagnoselauf erreichte 8.567.788 Dispatches und stoppte an einem fehlenden Funktionseinstieg. Dieser wurde im Originalprogramm identifiziert; ein gezielter Fix wird in einem separaten Build getestet.
-- Die Raumgeometrie, Texturen, Farben und das HUD sind noch stark fehlerhaft. Korrekte Figurenbewegung, stabile Spielbarkeit, Missionsabschluss, hörbare Windows-Audioausgabe und Performance sind noch nicht bestätigt.
+- **Großer Grafikdurchbruch (Testbuild 9):** Gesichter, Haare, Kleidung und Ausrüstung der Figuren, Raumoberflächen, HUD und der lesbare Trainingsdialog werden jetzt wesentlich korrekter dargestellt.
+- Fehler bei der Verarbeitung maskierter GIF-DMA-Pakete behoben: Große Datengruppen werden an gültigen Paketenden einzeln freigegeben, statt aufeinanderfolgende Texturdaten in einem Durchgang zu überschreiben.
+- Die Testbuild-9-EXE bestand den 700.000-Dispatch-Smoke-Test und einen vollständigen Trainingslauf mit 12.000.000 Dispatches ohne Absturz. 178 bestehende Grafik-Regressionsprüfungen und sieben neue Paket-Fixtures bestanden.
+- Vollständige Grafiktreue in weiteren Szenen, Figurensteuerung, stabile Spielbarkeit, Missionsabschluss, hörbare Windows-Audioausgabe und Performance sind noch nicht bestätigt.
 
-### Aktuelle native Screenshots (technischer Entwicklungsstand)
+### Aktuelle native Screenshots (Testbuild 9)
 
-Die Bilder sind unveränderte Framebuffer-Aufnahmen aus einem lokalen nativen Windows-x64-PAL-Diagnoselauf, keine Emulator-Screenshots oder Präsentationsrenderings. Sie dokumentieren den Entwicklungsfortschritt und **nicht den aktuell angebotenen Testbuild 7**.
+Die Bilder sind unveränderte native Windows-x64-PAL-Framebuffer-Aufnahmen, keine Emulator-Screenshots oder Präsentationsrenderings. Hauptmenü, Ladebildschirm und das verbesserte Trainingsbild stammen aus derselben EXE, die als **Testbuild 9** angeboten wird; das Vorher-Bild zeigt einen älteren lokalen Diagnosebuild.
 
 | Hauptmenü – Training ausgewählt | Basic Combat Training – Ladebildschirm |
 | --- | --- |
-| ![Natives Hauptmenü mit ausgewähltem Training](docs/screenshots/2026-12-22-main-menu.png) | ![Nativer Basic-Combat-Training-Ladebildschirm](docs/screenshots/2026-12-22-bct-loading.png) |
+| ![Testbuild 9: natives Hauptmenü mit ausgewähltem Training](docs/screenshots/2026-12-24-test9-main-menu.png) | ![Testbuild 9: Basic-Combat-Training-Ladebildschirm](docs/screenshots/2026-12-24-test9-bct-loading.png) |
 
-| Erste erkennbare Spielfigur | Späteres Trainingsbild – Grafikfehler weiterhin sichtbar |
+| Vorher – fehlerhafte Texturen (ältere Diagnose) | Nachher – Testbuild 9 |
 | --- | --- |
-| ![Erste erkennbare Trainingsfigur und verzerrter Raum](docs/screenshots/2026-12-22-training-character.png) | ![Spätere native Trainingsfigur mit fehlerhafter Geometrie und HUD](docs/screenshots/2026-12-22-training-later.png) |
+| ![Ältere Trainingsszene mit fehlerhaftem Texturatlas](docs/screenshots/2026-12-23-training-before-eop.png) | ![Testbuild 9: Trainingsfiguren mit Kleidung, Gesichtern, Raumtexturen und HUD](docs/screenshots/2026-12-24-test9-training.png) |
 
 [Vollständigen Meilensteinverlauf und Screenshots ansehen](docs/meilenstein-3-fortschritt.md).
 
 ## Windows-Testbuild
 
-Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.7) dient lokalen Diagnosetests. Verwende für deine eigene PAL-Disc die Anleitung zur Extraktion weiter unten.
+Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.9) dient lokalen Diagnosetests. Verwende für deine eigene PAL-Disc die Anleitung zur Extraktion weiter unten.
 
 | PS2-Ausgabe | Disc-Kennung | Kompatibilität |
 | --- | --- | --- |
-| Europa (PAL) | `SLES-50922` | Voraussetzung für Testbuild 7. Eine spielbare Version ist in Entwicklung. |
+| Europa (PAL) | `SLES-50922` | Voraussetzung für Testbuild 9. Eine spielbare Version ist in Entwicklung. |
 | USA (NTSC-U) | `SLUS-20391` | Von einem RecompLauncher-Nutzer gewünscht. Disc-Revision 1.02 identifiziert. Unterstützung für Installation und nativen Start steht aus. |
 
 Die Disc-Ausgabe kannst du mit `python tools/inspect_disc.py --identify-only <Pfad-zur-ISO>` prüfen. Dabei werden keine Spieldateien extrahiert. Entpacke eine ZIP-Datei bei Bedarf zuerst lokal.
 
 **RecompLauncher-Eintrag:** Technische Vorschau für Windows x64. Erforderliche Disc ist PAL `SLES-50922`. Unterstützung für USA `SLUS-20391` steht aus.
+
+Der Download ist ein lokaler Diagnose-Zwischenstand; der öffentliche Quellstand und der RecompLauncher-Katalog können hinter diesem Release liegen.
 
 ## Mithelfen
 

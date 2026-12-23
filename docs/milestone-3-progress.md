@@ -2,9 +2,19 @@
 
 [Deutsch](meilenstein-3-fortschritt.md) · **English**
 
-**2026-12-22 · Estimated 48.5% complete**
+**2026-12-24 — Estimated 63.5% complete**
 
 These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs. Earlier entries below preserve their historical state.
+
+## December 24, 2026 — Test Build 9: graphics breakthrough (estimated 63.5%)
+
+| Before — earlier local diagnostic | After — Test Build 9 |
+| --- | --- |
+| ![Corrupted textures before packet-boundary release](screenshots/2026-12-23-training-before-eop.png) | ![Corrected training textures and HUD](screenshots/2026-12-24-test9-training.png) |
+
+Masked GIF DMA groups previously overwrote many texture generations at the first unmask. The new isolated build releases valid GIF packets individually at end-of-packet boundaries. Character faces and clothing, room surfaces, HUD and readable training dialogue are now visible. The 12-million-dispatch training run completed without crashing, with nine confirmed UI transitions; the original save SHA-256 remained unchanged. In the observed texture buffers, the count of unused generations overwritten in the same dispatch dropped to zero. The 178 existing graphics regression checks and seven new packet fixtures passed. This is a significant rendering milestone, **not** proof of full fidelity or playable gameplay. Movement, audible output, additional scenes and performance remain unverified.
+
+[Download Test Build 9 (Windows x64 PAL technical preview)](../../releases/tag/v0.0.1-test.9).
 
 ## December 22, 2026 — the training scene renders
 
@@ -16,7 +26,7 @@ These frames were exported from the native Windows x64 PAL build using local SLE
 | --- | --- |
 | ![Early training scene](screenshots/2026-12-22-training-character.png) | ![Later training scene](screenshots/2026-12-22-training-later.png) |
 
-The local diagnostic run entered Basic Combat Training at 3.2 million dispatches. A recognizable player model and parts of the room appeared after the loading transition. Severe geometry, texture, color and HUD defects remain. The run stopped at 8,567,788 dispatches due to an unregistered guest function entry; a targeted fix is under test. Character control and stable playability are not established. All images are unaltered native framebuffer captures, not part of the current public test build.
+The local diagnostic run entered Basic Combat Training at 3.2 million dispatches. A recognizable player model and parts of the room appeared after the loading transition. Severe geometry, texture, color and HUD defects remain. The run stopped at 8,567,788 dispatches due to an unregistered guest function entry; a targeted fix is under test. Character control and stable playability are not established. All images are unaltered native framebuffer captures, not part of the public test build available at that checkpoint.
 
 The original save hash was unchanged. The runtime transferred 3,807 PCM blocks in this run; audible output remains unverified. Targeted VU0 clipping checks passed 14/14. The percentage is an engineering estimate rather than a checklist tally.
 

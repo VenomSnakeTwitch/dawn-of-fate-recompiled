@@ -2,9 +2,19 @@
 
 **Deutsch** · [English](milestone-3-progress.md)
 
-**22.12.2026 · Geschätzt 48,5 % abgeschlossen**
+**24.12.2026 — Geschätzt 63,5 % abgeschlossen**
 
 Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922. Ältere Einträge dokumentieren den jeweiligen historischen Stand.
+
+## 24. Dezember 2026 — Testbuild 9: Grafikdurchbruch (geschätzt 63,5 %)
+
+| Vorher – ältere lokale Diagnose | Nachher – Testbuild 9 |
+| --- | --- |
+| ![Fehlerhafte Texturen vor der paketweisen Freigabe](screenshots/2026-12-23-training-before-eop.png) | ![Verbesserte Trainingstexturen und HUD](screenshots/2026-12-24-test9-training.png) |
+
+Maskierte GIF-DMA-Datengruppen überschrieben zuvor beim ersten Freigabewechsel zahlreiche Texturgenerationen. Der neue isolierte Build gibt gültige GIF-Pakete einzeln an Paketgrenzen frei. Gesichter und Kleidung, Raumoberflächen, HUD und der lesbare Trainingsdialog sind jetzt erkennbar. Der Trainingslauf über 12 Millionen Dispatches wurde ohne Absturz mit neun bestätigten Menüwechseln abgeschlossen; die SHA-256-Prüfsumme des ursprünglichen Spielstands blieb unverändert. In den beobachteten Texturpuffern sank die Zahl unreferenzierter, im selben Dispatch überschriebener Generationen auf null. 178 bestehende Grafik-Regressionsprüfungen und sieben neue Paket-Fixtures bestanden. Das ist ein erheblicher Grafikmeilenstein, **kein** Nachweis vollständig korrekter Grafik oder Spielbarkeit. Steuerung, hörbare Audioausgabe, weitere Szenen und Performance sind noch offen.
+
+[Testbuild 9 herunterladen (technische Vorschau für Windows x64 PAL)](../../releases/tag/v0.0.1-test.9).
 
 ## 22. Dezember 2026 – die Trainingsszene wird dargestellt
 
@@ -16,7 +26,7 @@ Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds m
 | --- | --- |
 | ![Frühe Trainingsszene](screenshots/2026-12-22-training-character.png) | ![Spätere Trainingsszene](screenshots/2026-12-22-training-later.png) |
 
-Der lokale Diagnoselauf erreichte Basic Combat Training bei 3,2 Millionen Dispatches. Nach dem Ladevorgang wurden eine erkennbare Spielfigur und Teile des Raums dargestellt. Erhebliche Fehler bei Geometrie, Texturen, Farben und HUD bleiben bestehen. Der Lauf endete bei 8.567.788 Dispatches aufgrund eines fehlenden Funktionseinstiegs; ein gezielter Fix wird getestet. Die Figurensteuerung und stabile Spielbarkeit sind noch nicht nachgewiesen. Alle Bilder sind unveränderte native Framebuffer-Aufnahmen und stammen nicht aus dem aktuell veröffentlichten Testbuild.
+Der lokale Diagnoselauf erreichte Basic Combat Training bei 3,2 Millionen Dispatches. Nach dem Ladevorgang wurden eine erkennbare Spielfigur und Teile des Raums dargestellt. Erhebliche Fehler bei Geometrie, Texturen, Farben und HUD bleiben bestehen. Der Lauf endete bei 8.567.788 Dispatches aufgrund eines fehlenden Funktionseinstiegs; ein gezielter Fix wird getestet. Die Figurensteuerung und stabile Spielbarkeit sind noch nicht nachgewiesen. Alle Bilder sind unveränderte native Framebuffer-Aufnahmen und stammen nicht aus dem zu diesem Zeitpunkt veröffentlichten Testbuild.
 
 Der Hash des ursprünglichen Spielstands blieb unverändert. Die Laufzeit übertrug in diesem Lauf 3.807 PCM-Blöcke; eine hörbare Ausgabe ist noch nicht bestätigt. Gezielte VU0-Clipping-Prüfungen bestanden zu 14/14. Der Prozentwert ist eine technische Schätzung, keine vollständige Abnahmecheckliste.
 

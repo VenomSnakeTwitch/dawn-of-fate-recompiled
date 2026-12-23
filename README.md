@@ -29,41 +29,43 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 
 ## Development status
 
-**Milestone 3 is in progress — estimated 48.5% (December 22, 2026).** This is an engineering estimate, not a measured percentage of playable missions. **There is no playable release yet.**
+**Milestone 3 is in progress — estimated 63.5% (December 24, 2026).** This is an engineering estimate, not a measured percentage of playable missions. **There is no playable release yet.**
 
-- The native PAL build reaches the publisher and developer intros, title screen, original **SELECT GAME** menu and the main menu. The **TRAINING** option can now launch Basic Combat Training.
+- The native PAL build reaches the publisher and developer intros, title screen, original **SELECT GAME** menu and main menu. **TRAINING** launches Basic Combat Training.
 - Isolated Windows tests verified that the original menu reads a full 6,672-byte PAL save, displays **LOAD COMPLETED** and creates a new save with **SAVE COMPLETED**. The original source save remained unchanged.
-- **New visual milestone:** the native diagnostic build now renders a recognizable player character and parts of the training environment. Previously the training room remained black or stopped at the loading screen.
-- Corrected VU0 vector masks, local memory behavior and clipping operations. Targeted clipping regression checks now pass 14/14 cases (previously 1/14).
-- The latest completed local diagnostic run reached 8,567,788 dispatches before stopping at an unregistered guest function entry. The entry was identified in the original executable and a targeted fix is being tested in a separate build.
-- The environment geometry, textures, colors and HUD are still severely corrupted. Correct character movement, stable gameplay, mission completion, audible Windows audio and performance are not yet verified.
+- **Major graphics breakthrough (Test Build 9):** character faces, hair, clothing and equipment, room surfaces, the HUD and readable training dialogue are now displayed much more correctly.
+- Fixed masked GIF DMA packet processing: large groups are released at valid end-of-packet boundaries instead of overwriting successive texture data in one burst.
+- The Test Build 9 executable passed a 700,000-dispatch smoke test and a complete 12,000,000-dispatch training run without crashing. The 178 existing graphics regression checks and seven new packet fixtures passed.
+- Full graphics accuracy in additional scenes, character movement, stable gameplay, mission completion, audible Windows audio and performance are still unverified.
 
-### Latest native screenshots (technical work in progress)
+### Latest native screenshots (Test Build 9)
 
-These are unaltered framebuffer captures from a local native Windows x64 PAL diagnostic run, not emulator screenshots or promotional renders. They show development progress, **not the currently downloadable Test Build 7**.
+These are unaltered framebuffer captures from native Windows x64 PAL diagnostic runs, not emulator screenshots or promotional renders. The main menu, loading screen and improved training frame were captured with the same executable distributed as **Test Build 9**; the before image is from an earlier local diagnostic build.
 
 | Main menu — Training selected | Basic Combat Training loading |
 | --- | --- |
-| ![Native main menu with Training selected](docs/screenshots/2026-12-22-main-menu.png) | ![Native Basic Combat Training loading screen](docs/screenshots/2026-12-22-bct-loading.png) |
+| ![Test Build 9 main menu with Training selected](docs/screenshots/2026-12-24-test9-main-menu.png) | ![Test Build 9 Basic Combat Training loading screen](docs/screenshots/2026-12-24-test9-bct-loading.png) |
 
-| First recognizable player character | Later training frame — rendering bugs still visible |
+| Before — corrupted textures (earlier diagnostic) | After — Test Build 9 |
 | --- | --- |
-| ![First recognizable training character and distorted room](docs/screenshots/2026-12-22-training-character.png) | ![Later native training character with incomplete geometry and HUD](docs/screenshots/2026-12-22-training-later.png) |
+| ![Earlier training scene with incorrect texture atlas](docs/screenshots/2026-12-23-training-before-eop.png) | ![Test Build 9 training characters with clothes, faces, room textures and HUD](docs/screenshots/2026-12-24-test9-training.png) |
 
 [View the complete milestone history and screenshots](docs/milestone-3-progress.md).
 
 ## Windows test build
 
-The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.7) is for local testing. Use the extraction instructions below with your own PAL disc.
+The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.9) is for local testing. Use the extraction instructions below with your own PAL disc.
 
 | PS2 edition | Disc serial | Compatibility |
 | --- | --- | --- |
-| Europe (PAL) | `SLES-50922` | Required by Test Build 7. A playable release is still in development. |
+| Europe (PAL) | `SLES-50922` | Required by Test Build 9. A playable release is still in development. |
 | USA (NTSC-U) | `SLUS-20391` | Requested by a RecompLauncher user. Disc revision 1.02 identified. Installation and native execution support are pending. |
 
 To identify your edition without extracting any game files, run `python tools/inspect_disc.py --identify-only <path-to-iso>`. If your ISO is in a ZIP archive, unpack it locally first.
 
 **RecompLauncher listing:** Windows x64 technical preview. Disc requirement: PAL `SLES-50922`. USA `SLUS-20391` support is pending.
+
+The downloadable diagnostic is a local development snapshot; the public source tree and RecompLauncher catalog may lag this release.
 
 ## How to help
 
