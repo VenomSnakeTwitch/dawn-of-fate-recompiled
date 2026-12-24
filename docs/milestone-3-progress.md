@@ -2,9 +2,23 @@
 
 [Deutsch](meilenstein-3-fortschritt.md) · **English**
 
-**2026-12-24 — Estimated 63.5% complete**
+**2026-12-24 — Estimated 70.0% complete**
 
 These frames were exported from the native Windows x64 PAL build using local SLES-50922 game files. They show checkpoints from multiple diagnostic runs. Earlier entries below preserve their historical state.
+
+## December 24, 2026 — Test Build 10: movement and camera transitions (estimated 70.0%)
+
+With the Test Build 9 executable, the player confirmed two training dialogues, moved with the analog stick through an open door and continued into the next area and along a corridor. These are native framebuffer captures from that movement test. It stopped at 17,113,506 dispatches from missing guest-function entries; all nine menu transitions were confirmed, and the original save SHA-256 remained unchanged.
+
+| Third-person view | Next training area |
+| --- | --- |
+| ![Third-person training scene](screenshots/2026-12-24-training-third-person.png) | ![Next training area reached](screenshots/2026-12-24-training-next-room.png) |
+
+![Training corridor](screenshots/2026-12-24-training-corridor.png)
+
+Test Build 10 restores 18 diagnosed guest-function entry points using existing PAL-generated instruction bodies. It compiled and passed a 700,000-dispatch startup smoke test. The gameplay replay, previous failure point and full mission completion are unverified at publication. This is a technical preview, not a fully playable release. Shadows, lighting, further missions, audio playback and performance remain open.
+
+[Download Test Build 10 (Windows x64 PAL technical preview)](../../releases/tag/v0.0.1-test.10).
 
 ## December 24, 2026 — Test Build 9: graphics breakthrough (estimated 63.5%)
 

@@ -29,36 +29,34 @@ Inoffizielle native Windows-x64-Portierung der PlayStation-2-PAL-Ausgabe von Ter
 
 ## Entwicklungsstand
 
-**Meilenstein 3 läuft: geschätzt 63,5 % (24. Dezember 2026).** Der Wert ist eine technische Schätzung, kein gemessener Anteil spielbarer Missionen. **Eine spielbare Veröffentlichung ist noch nicht verfügbar.**
+**Meilenstein 3 ist in Arbeit – geschätzt 70,0 % (24. Dezember 2026).** Dies ist eine technische Schätzung, kein gemessener Anteil spielbarer Missionen. **Eine vollständig spielbare Version ist noch nicht verfügbar.**
 
-- Der native PAL-Build erreicht die Publisher- und Entwickler-Intros, den Titelbildschirm, die originale Spielauswahl **SELECT GAME** und das Hauptmenü. Über **TRAINING** lässt sich Basic Combat Training starten.
-- Isolierte Windows-Tests bestätigten, dass das Originalmenü einen vollständigen 6.672-Byte-PAL-Spielstand liest, **LOAD COMPLETED** anzeigt und einen neuen Spielstand mit **SAVE COMPLETED** erstellt. Der ursprüngliche Spielstand blieb unverändert.
-- **Großer Grafikdurchbruch (Testbuild 9):** Gesichter, Haare, Kleidung und Ausrüstung der Figuren, Raumoberflächen, HUD und der lesbare Trainingsdialog werden jetzt wesentlich korrekter dargestellt.
-- Fehler bei der Verarbeitung maskierter GIF-DMA-Pakete behoben: Große Datengruppen werden an gültigen Paketenden einzeln freigegeben, statt aufeinanderfolgende Texturdaten in einem Durchgang zu überschreiben.
-- Die Testbuild-9-EXE bestand den 700.000-Dispatch-Smoke-Test und einen vollständigen Trainingslauf mit 12.000.000 Dispatches ohne Absturz. 178 bestehende Grafik-Regressionsprüfungen und sieben neue Paket-Fixtures bestanden.
-- Vollständige Grafiktreue in weiteren Szenen, Figurensteuerung, stabile Spielbarkeit, Missionsabschluss, hörbare Windows-Audioausgabe und Performance sind noch nicht bestätigt.
+- Nativer PAL-Start, Intros, Titel, Menü, Speichern/Laden und Eintritt in Basic Combat Training sind in isolierten Windows-Tests bestätigt.
+- Testbuild 9 erzielte den großen Textur- und HUD-Durchbruch durch Freigabe maskierter GIF-DMA-Daten an gültigen Paketgrenzen. Die vorherige Regressionsserie bestand 178 Prüfungen und sieben Paket-Fixtures.
+- **Neuer Entwicklungsstand:** Zwei Trainingsdialoge wurden bestätigt, und die originale Spielfigur reagierte auf Analogstick-Eingaben. Sie gelangte durch eine Tür in das nächste Trainingsareal und lief einen Korridor weiter; Kameraperspektiven, Geometrie und Texturen blieben sichtbar.
+- Dieser Bewegungstest nutzte die Testbuild-9-EXE und endete bei 17.113.506 Dispatches vor dem Levelabschluss mit fehlenden Funktionszuordnungen. Der ursprüngliche Spielstand blieb unverändert.
+- **Testbuild 10** stellt 18 identifizierte Funktions-Einsprungstellen anhand der bereits im generierten Code vorhandenen PAL-Originalinstruktionen wieder her. Die neue EXE wurde kompiliert und bestand einen isolierten 700.000-Dispatch-Starttest. Der erneute Trainingslauf, die bisherige Abbruchstelle und der Missionsabschluss werden noch geprüft.
+- Vollständige Grafiktreue, Beleuchtung und Schatten, langfristige Stabilität, weitere Missionen, hörbare Audioausgabe und Performance bleiben offen.
 
-### Aktuelle native Screenshots (Testbuild 9)
+### Aktuelle native Entwicklungsbilder
 
-Die Bilder sind unveränderte native Windows-x64-PAL-Framebuffer-Aufnahmen, keine Emulator-Screenshots oder Präsentationsrenderings. Hauptmenü, Ladebildschirm und das verbesserte Trainingsbild stammen aus derselben EXE, die als **Testbuild 9** angeboten wird; das Vorher-Bild zeigt einen älteren lokalen Diagnosebuild.
+Die Bilder sind unveränderte native Windows-x64-PAL-Framebuffer-Aufnahmen aus den Bewegungstests mit der **Testbuild-9-EXE**, keine Emulator-Screenshots und keine Präsentationsrenderings. Sie dokumentieren den erreichten Entwicklungsstand; sie belegen noch keinen vollständigen Spieltest von Testbuild 10.
 
-| Hauptmenü – Training ausgewählt | Basic Combat Training – Ladebildschirm |
+| Trainingsraum in Third-Person | Nächstes Trainingsareal erreicht |
 | --- | --- |
-| ![Testbuild 9: natives Hauptmenü mit ausgewähltem Training](docs/screenshots/2026-12-24-test9-main-menu.png) | ![Testbuild 9: Basic-Combat-Training-Ladebildschirm](docs/screenshots/2026-12-24-test9-bct-loading.png) |
+| ![Nativer Third-Person-Trainingsraum](docs/screenshots/2026-12-24-training-third-person.png) | ![Nächstes natives Trainingsareal](docs/screenshots/2026-12-24-training-next-room.png) |
 
-| Vorher – fehlerhafte Texturen (ältere Diagnose) | Nachher – Testbuild 9 |
-| --- | --- |
-| ![Ältere Trainingsszene mit fehlerhaftem Texturatlas](docs/screenshots/2026-12-23-training-before-eop.png) | ![Testbuild 9: Trainingsfiguren mit Kleidung, Gesichtern, Raumtexturen und HUD](docs/screenshots/2026-12-24-test9-training.png) |
+![Weiterer nativer Trainingskorridor nach Bewegung](docs/screenshots/2026-12-24-training-corridor.png)
 
-[Vollständigen Meilensteinverlauf und Screenshots ansehen](docs/meilenstein-3-fortschritt.md).
+[Vollständigen Meilensteinverlauf einschließlich des Grafikdurchbruchs von Testbuild 9 ansehen](docs/meilenstein-3-fortschritt.md).
 
 ## Windows-Testbuild
 
-Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.9) dient lokalen Diagnosetests. Verwende für deine eigene PAL-Disc die Anleitung zur Extraktion weiter unten.
+Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.10) dient lokalen Diagnosetests. Verwende für deine eigene PAL-Disc die Anleitung zur Extraktion weiter unten. Windows-ZIP: dawn-of-fate-win-x64-test-build-10.zip.
 
 | PS2-Ausgabe | Disc-Kennung | Kompatibilität |
 | --- | --- | --- |
-| Europa (PAL) | `SLES-50922` | Voraussetzung für Testbuild 9. Eine spielbare Version ist in Entwicklung. |
+| Europa (PAL) | `SLES-50922` | Voraussetzung für Testbuild 10. Eine spielbare Version ist in Entwicklung. |
 | USA (NTSC-U) | `SLUS-20391` | Von einem RecompLauncher-Nutzer gewünscht. Disc-Revision 1.02 identifiziert. Unterstützung für Installation und nativen Start steht aus. |
 
 Die Disc-Ausgabe kannst du mit `python tools/inspect_disc.py --identify-only <Pfad-zur-ISO>` prüfen. Dabei werden keine Spieldateien extrahiert. Entpacke eine ZIP-Datei bei Bedarf zuerst lokal.

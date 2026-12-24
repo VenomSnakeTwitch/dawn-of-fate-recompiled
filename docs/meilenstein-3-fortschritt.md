@@ -2,9 +2,23 @@
 
 **Deutsch** · [English](milestone-3-progress.md)
 
-**24.12.2026 — Geschätzt 63,5 % abgeschlossen**
+**24.12.2026 — Geschätzt 70,0 % abgeschlossen**
 
 Die Bilder stammen aus mehreren Diagnoseläufen des nativen Windows-x64-Builds mit lokalen Spieldateien der PAL-Ausgabe SLES-50922. Ältere Einträge dokumentieren den jeweiligen historischen Stand.
+
+## 24. Dezember 2026 — Testbuild 10: Figurensteuerung und Kamerawechsel (geschätzt 70,0 %)
+
+Mit der Testbuild-9-EXE wurden zwei Trainingsdialoge bestätigt, die Spielfigur mit dem Analogstick durch eine offene Tür bewegt und ein weiterer Korridor erreicht. Die Bilder sind native Framebuffer-Aufnahmen dieses Bewegungstests. Er endete bei 17.113.506 Dispatches aufgrund fehlender Funktionseinstiege; alle neun Menüwechsel wurden bestätigt, der SHA-256 des ursprünglichen Spielstands blieb unverändert.
+
+| Third-Person-Ansicht | Nächstes Trainingsareal |
+| --- | --- |
+| ![Third-Person-Trainingsszene](screenshots/2026-12-24-training-third-person.png) | ![Nächstes Trainingsareal erreicht](screenshots/2026-12-24-training-next-room.png) |
+
+![Trainingskorridor](screenshots/2026-12-24-training-corridor.png)
+
+Testbuild 10 stellt 18 diagnostizierte Funktionseinstiege anhand bereits erzeugter PAL-Instruktionskörper wieder her. Der Build wurde kompiliert und bestand einen 700.000-Dispatch-Starttest. Der erneute Spieltest, die vorherige Abbruchstelle und der vollständige Missionsabschluss sind zum Zeitpunkt der Veröffentlichung noch unbestätigt. Technische Vorschau, keine vollständig spielbare Version. Schatten, Beleuchtung, weitere Missionen, Audioausgabe und Performance bleiben offen.
+
+[Testbuild 10 herunterladen (technische Windows-x64-PAL-Vorschau)](../../releases/tag/v0.0.1-test.10).
 
 ## 24. Dezember 2026 — Testbuild 9: Grafikdurchbruch (geschätzt 63,5 %)
 

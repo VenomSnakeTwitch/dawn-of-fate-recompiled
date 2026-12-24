@@ -29,36 +29,34 @@ An unofficial native Windows x64 port in development for the PlayStation 2 PAL e
 
 ## Development status
 
-**Milestone 3 is in progress — estimated 63.5% (December 24, 2026).** This is an engineering estimate, not a measured percentage of playable missions. **There is no playable release yet.**
+**Milestone 3 is in progress - estimated 70.0% (December 24, 2026).** This is an engineering estimate, not a measured percentage of playable missions. **No fully playable release is available yet.**
 
-- The native PAL build reaches the publisher and developer intros, title screen, original **SELECT GAME** menu and main menu. **TRAINING** launches Basic Combat Training.
-- Isolated Windows tests verified that the original menu reads a full 6,672-byte PAL save, displays **LOAD COMPLETED** and creates a new save with **SAVE COMPLETED**. The original source save remained unchanged.
-- **Major graphics breakthrough (Test Build 9):** character faces, hair, clothing and equipment, room surfaces, the HUD and readable training dialogue are now displayed much more correctly.
-- Fixed masked GIF DMA packet processing: large groups are released at valid end-of-packet boundaries instead of overwriting successive texture data in one burst.
-- The Test Build 9 executable passed a 700,000-dispatch smoke test and a complete 12,000,000-dispatch training run without crashing. The 178 existing graphics regression checks and seven new packet fixtures passed.
-- Full graphics accuracy in additional scenes, character movement, stable gameplay, mission completion, audible Windows audio and performance are still unverified.
+- Native PAL boot, intros, title, menu, memory-card save/load and Basic Combat Training entry are confirmed in isolated Windows tests.
+- Test Build 9 achieved a major texture and HUD breakthrough by releasing masked GIF DMA data at valid end-of-packet boundaries. The previous regression suite passed 178 checks plus seven packet fixtures.
+- **New gameplay checkpoint:** two training dialogue pages were confirmed and the original player character responded to analog input. The character moved through a doorway into the next training area and continued along a corridor; camera transitions, scene geometry and textures remained visible.
+- That movement test used the Test Build 9 executable and stopped at 17,113,506 dispatches before the level ending, with missing guest-function entries. The original source save remained unchanged.
+- **Test Build 10** restores 18 identified guest-function entry points using the original PAL instructions already present in the generated code. The new executable compiled and passed an isolated 700,000-dispatch startup smoke test. The full training replay, the previous failure point and mission completion are still under verification.
+- Full graphics fidelity, lighting and shadows, long-term gameplay stability, additional missions, audible output and performance are not established.
 
-### Latest native screenshots (Test Build 9)
+### Latest native development screenshots
 
-These are unaltered framebuffer captures from native Windows x64 PAL diagnostic runs, not emulator screenshots or promotional renders. The main menu, loading screen and improved training frame were captured with the same executable distributed as **Test Build 9**; the before image is from an earlier local diagnostic build.
+These are unaltered native Windows x64 PAL framebuffer captures from the movement tests with the **Test Build 9 executable**, not emulator screenshots or promotional renders. They demonstrate the development history; they are not yet a full gameplay verification of Test Build 10.
 
-| Main menu — Training selected | Basic Combat Training loading |
+| Third-person training room | Next training area reached |
 | --- | --- |
-| ![Test Build 9 main menu with Training selected](docs/screenshots/2026-12-24-test9-main-menu.png) | ![Test Build 9 Basic Combat Training loading screen](docs/screenshots/2026-12-24-test9-bct-loading.png) |
+| ![Native third-person training room](docs/screenshots/2026-12-24-training-third-person.png) | ![Native next training area](docs/screenshots/2026-12-24-training-next-room.png) |
 
-| Before — corrupted textures (earlier diagnostic) | After — Test Build 9 |
-| --- | --- |
-| ![Earlier training scene with incorrect texture atlas](docs/screenshots/2026-12-23-training-before-eop.png) | ![Test Build 9 training characters with clothes, faces, room textures and HUD](docs/screenshots/2026-12-24-test9-training.png) |
+![Further native training corridor after movement](docs/screenshots/2026-12-24-training-corridor.png)
 
-[View the complete milestone history and screenshots](docs/milestone-3-progress.md).
+[Full milestone history, including the Test Build 9 texture breakthrough](docs/milestone-3-progress.md).
 
 ## Windows test build
 
-The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.9) is for local testing. Use the extraction instructions below with your own PAL disc.
+The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.10) is for local testing. Use the extraction instructions below with your own PAL disc. The Windows ZIP is named dawn-of-fate-win-x64-test-build-10.zip.
 
 | PS2 edition | Disc serial | Compatibility |
 | --- | --- | --- |
-| Europe (PAL) | `SLES-50922` | Required by Test Build 9. A playable release is still in development. |
+| Europe (PAL) | `SLES-50922` | Required by Test Build 10. A playable release is still in development. |
 | USA (NTSC-U) | `SLUS-20391` | Requested by a RecompLauncher user. Disc revision 1.02 identified. Installation and native execution support are pending. |
 
 To identify your edition without extracting any game files, run `python tools/inspect_disc.py --identify-only <path-to-iso>`. If your ISO is in a ZIP archive, unpack it locally first.
