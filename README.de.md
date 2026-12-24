@@ -50,6 +50,10 @@ Die Bilder sind unveränderte native Windows-x64-PAL-Framebuffer-Aufnahmen aus d
 
 [Vollständigen Meilensteinverlauf einschließlich des Grafikdurchbruchs von Testbuild 9 ansehen](docs/meilenstein-3-fortschritt.md).
 
+### 16:9-Breitbild: Machbarkeitsnachweis
+
+[Technische Studie und echte Vorher-Nachher-Screenshots](docs/breitbild-studie.md). Der isolierte PAL-Test bestätigt eine breitere Perspektivkamera im Trainingsdialog; interne Auflösung und HUD-Anpassung folgen später.
+
 ## Windows-Testbuild
 
 Die [Windows-x64-Vorabversion](../../releases/tag/v0.0.1-test.10) dient lokalen Diagnosetests. Verwende für deine eigene PAL-Disc die Anleitung zur Extraktion weiter unten. Windows-ZIP: dawn-of-fate-win-x64-test-build-10.zip.

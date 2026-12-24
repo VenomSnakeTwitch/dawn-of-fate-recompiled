@@ -80,3 +80,6 @@ In isolated Windows tests, **LOAD GAME** read the full 6,672-byte PAL save and s
 
 The native directory-listing regression checks names, sizes, wildcard filtering and continuation across multiple result pages. The Windows build and file-I/O regression passed. These checks do not establish that the game is playable. The [Windows x64 diagnostic pre-release (test build 6)](../../releases/tag/v0.0.1-test.6) includes this menu checkpoint.
 
+## 16:9 feasibility study (2026-12-24)
+
+See the [isolated PAL widescreen proof of concept and screenshots](widescreen-study.md). This is separate from the current milestone and not part of Test Build 10.

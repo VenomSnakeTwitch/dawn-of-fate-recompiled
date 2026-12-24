@@ -80,3 +80,6 @@ In isolierten Windows-Tests hat **LOAD GAME** die vollständige 6.672-Byte-PAL-S
 
 Der Regressionstest für die native Verzeichnisabfrage prüft Namen, Größen, Wildcard-Filter und die Fortsetzung über mehrere Ergebnisseiten. Windows-Build und Datei-I/O-Regression sind bestanden. Das belegt keine Spielbarkeit. Der [Windows-x64-Diagnosebuild (Testbuild 6)](../../releases/tag/v0.0.1-test.6) enthält diesen Menüstand.
 
+## 16:9-Machbarkeitsstudie (24.12.2026)
+
+Siehe den [isolierten PAL-Breitbildversuch mit Beweisbildern](breitbild-studie.md). Der Versuch ist vom aktuellen Meilenstein getrennt und nicht Teil von Testbuild 10.

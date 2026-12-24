@@ -50,6 +50,10 @@ These are unaltered native Windows x64 PAL framebuffer captures from the movemen
 
 [Full milestone history, including the Test Build 9 texture breakthrough](docs/milestone-3-progress.md).
 
+### 16:9 widescreen proof of concept
+
+[Technical study and actual before/after screenshots](docs/widescreen-study.md). The isolated PAL experiment confirms a wider perspective camera in the training dialogue; internal resolution and HUD adaptation remain future work.
+
 ## Windows test build
 
 The [Windows x64 diagnostic pre-release](../../releases/tag/v0.0.1-test.10) is for local testing. Use the extraction instructions below with your own PAL disc. The Windows ZIP is named dawn-of-fate-win-x64-test-build-10.zip.
